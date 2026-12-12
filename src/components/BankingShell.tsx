@@ -335,7 +335,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
         </div>
       </nav>
       <footer className="w-full border-t border-gray-100 bg-white px-4 py-3 text-center text-[11px] leading-relaxed text-gray-500">
-        This website is an unofficial concept and is not affiliated with or endorsed by Bank of America. Account activity and transactions shown here are not connected to real banking networks.
+        This website is an unofficial concept and is not affiliated with or endorsed by Bank of America. No real bank accounts are opened, and no real funds or payments are processed.
       </footer>
     </div>
   );
