@@ -47,7 +47,7 @@ jobs:
         run: npm run verify:migrations
 
       - name: Apply migrations to the Preview database only
-        run: npx wrangler d1 migrations apply boa-preview-db --remote --env preview --yes
+        run: npx wrangler d1 migrations apply boa-preview-db --remote --env preview --force
 
       - name: Confirm applied migration history
         run: npx wrangler d1 migrations list boa-preview-db --remote --env preview
