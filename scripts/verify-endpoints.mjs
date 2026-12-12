@@ -89,13 +89,51 @@ try {
     "internal transfer must conserve the combined available balance",
   );
 
+  const beforeConcurrentSource = Number(updatedSource.availableBalance);
+  const beforeConcurrentDestination = Number(updatedDestination.availableBalance);
+  const concurrentTransfers = await Promise.all(Array.from({ length: 8 }, () => request("/api/transfers", {
+    method: "POST", token,
+    body: { transferKind: "internal", sourceAccountId: source.id, destinationAccountId: destination.id, amount: 1, memo: "CI concurrent transfer" },
+  })));
+  assert.ok(concurrentTransfers.every((result) => result.status === 201),
+    "all concurrent transfers within the available balance should complete");
+  const afterConcurrent = await request("/api/accounts", { token });
+  const concurrentSource = afterConcurrent.data.accounts.find((account) => account.id === source.id);
+  const concurrentDestination = afterConcurrent.data.accounts.find((account) => account.id === destination.id);
+  assert.equal(Number(concurrentSource.availableBalance), beforeConcurrentSource - 8,
+    "concurrent transfers must not lose source-account debits");
+  assert.equal(Number(concurrentDestination.availableBalance), beforeConcurrentDestination + 8,
+    "concurrent transfers must credit the destination for every successful transfer");
+
   const billersResult = await request("/api/billers", { token });
   assert.equal(billersResult.status, 200, "customer should retrieve billers");
   const biller = billersResult.data.billers?.[0];
   assert.ok(biller, "seeded biller should exist");
+  const beforeImmediatePayment = Number(concurrentSource.availableBalance);
+  const immediatePayment = await request("/api/bill-payments", {
+    method: "POST", token,
+    body: { billerId: biller.id, accountId: source.id, amount: 1, scheduledDate: new Date().toISOString().slice(0, 10), memo: "CI immediate payment" },
+  });
+  assert.equal(immediatePayment.status, 201, "immediate simulated bill payment should complete");
+  assert.equal(immediatePayment.data.payment.status, "Completed");
+  const afterImmediatePayment = await request("/api/accounts", { token });
+  const sourceAfterPayment = afterImmediatePayment.data.accounts.find((account) => account.id === source.id);
+  assert.equal(Number(sourceAfterPayment.availableBalance), beforeImmediatePayment - 1,
+    "immediate bill payment must debit the source account exactly once");
+
+  const paymentListBeforeRejected = await request("/api/bill-payments", { token });
+  const rejectedPayment = await request("/api/bill-payments", {
+    method: "POST", token,
+    body: { billerId: biller.id, accountId: source.id, amount: 999999, scheduledDate: new Date().toISOString().slice(0, 10), memo: "CI rejected payment" },
+  });
+  assert.equal(rejectedPayment.status, 400, "bill payment above the allowed amount should be rejected");
+  const paymentListAfterRejected = await request("/api/bill-payments", { token });
+  assert.equal(paymentListAfterRejected.data.payments.length, paymentListBeforeRejected.data.payments.length,
+    "rejected bill payment must not leave a payment record");
+
   const scheduledPayment = await request("/api/bill-payments", {
     method: "POST", token,
-    body: { billerId: biller.id, accountId: updatedSource.id, amount: 2.5, scheduledDate: "2099-01-01", memo: "CI scheduled payment" },
+    body: { billerId: biller.id, accountId: source.id, amount: 2.5, scheduledDate: "2099-01-01", memo: "CI scheduled payment" },
   });
   assert.equal(scheduledPayment.status, 201, `scheduled simulated bill payment should succeed: ${JSON.stringify(scheduledPayment.data)}`);
   const cancelledPayment = await request(`/api/bill-payments/${scheduledPayment.data.payment.id}/cancel`, { method: "POST", token, body: {} });
