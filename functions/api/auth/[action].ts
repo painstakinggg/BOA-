@@ -81,6 +81,12 @@ export async function onRequest(context: ActionContext): Promise<Response> {
         400,
       );
     }
+    if (row.password_hash.includes(":")) {
+      return errorJson(
+        "This account uses an older demonstration password format that cannot be checked on the new hosting platform. Use \"Forgot / Set Demo Password\" to create a new password, then sign in again.",
+        409,
+      );
+    }
     if (!(await verifyPassword(password, row.password_hash))) {
       return errorJson("Incorrect password for this demonstration account.", 401);
     }
