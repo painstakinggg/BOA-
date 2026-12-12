@@ -75,7 +75,7 @@ export const CartPage: React.FC<CartPageProps> = ({ onContinueShopping, onCartUp
             <ShoppingCart className="w-5 h-5" />
             <div>
               <h2 className="text-lg font-bold">Product Application Cart</h2>
-              <p className="text-xs text-white/85">Simulated banking product &amp; service bundle</p>
+              <p className="text-xs text-white/85">Banking product &amp; service bundle</p>
             </div>
           </div>
           <span className="text-xs font-semibold tabular-nums">
@@ -88,7 +88,7 @@ export const CartPage: React.FC<CartPageProps> = ({ onContinueShopping, onCartUp
             <div className="mb-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-start gap-3">
               <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
               <div className="text-xs text-emerald-900">
-                <p className="font-bold text-sm">Simulated Applications Submitted</p>
+                <p className="font-bold text-sm">Applications Submitted</p>
                 <p className="mt-1">
                   Reference: <span className="font-mono font-bold">{submittedRef}</span>. No real financial purchase or credit check occurred.
                 </p>
@@ -100,7 +100,7 @@ export const CartPage: React.FC<CartPageProps> = ({ onContinueShopping, onCartUp
             <p className="text-sm text-gray-500 text-center py-8">Loading cart...</p>
           ) : items.length === 0 ? (
             <div className="text-center py-10 space-y-3">
-              <p className="text-sm text-gray-600">Your demonstration product cart is empty.</p>
+              <p className="text-sm text-gray-600">Your product cart is empty.</p>
               <button
                 type="button"
                 onClick={onContinueShopping}
@@ -170,10 +170,10 @@ export const CartPage: React.FC<CartPageProps> = ({ onContinueShopping, onCartUp
 
               <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs text-gray-500">Estimated Simulated Bundle Total</p>
+                  <p className="text-xs text-gray-500">Estimated Bundle Total</p>
                   <p className="text-xl font-bold tabular-nums text-black">{formatCurrency(total)}</p>
                   <p className="text-[11px] text-gray-500 mt-0.5">
-                    Demonstration application workflow only — no real charges apply.
+                    Applications are recorded in this preview only. No real charges are made.
                   </p>
                 </div>
                 <div className="flex items-center gap-3 w-full sm:w-auto">
