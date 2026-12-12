@@ -182,7 +182,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
             <form onSubmit={handleSaveProfile} className="max-w-2xl space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="pf-full" className="block text-xs font-bold text-gray-700 mb-1">Full Name (Demo)</label>
+                  <label htmlFor="pf-full" className="block text-xs font-bold text-gray-700 mb-1">Full Name</label>
                   <input
                     id="pf-full"
                     type="text"
@@ -205,7 +205,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="pf-email" className="block text-xs font-bold text-gray-700 mb-1">Demo Email</label>
+                  <label htmlFor="pf-email" className="block text-xs font-bold text-gray-700 mb-1">Email Address</label>
                   <input
                     id="pf-email"
                     type="text"
@@ -215,7 +215,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                   />
                 </div>
                 <div>
-                  <label htmlFor="pf-phone" className="block text-xs font-bold text-gray-700 mb-1">Contact Phone (Demo)</label>
+                  <label htmlFor="pf-phone" className="block text-xs font-bold text-gray-700 mb-1">Contact Phone</label>
                   <input
                     id="pf-phone"
                     type="text"
@@ -227,7 +227,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
               </div>
 
               <div>
-                <label htmlFor="pf-addr" className="block text-xs font-bold text-gray-700 mb-1">Street Address (Demo)</label>
+                <label htmlFor="pf-addr" className="block text-xs font-bold text-gray-700 mb-1">Street Address</label>
                 <input
                   id="pf-addr"
                   type="text"
@@ -288,8 +288,8 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                 </h3>
                 <label className="flex items-center justify-between p-3.5 rounded-xl border border-gray-200 cursor-pointer">
                   <div>
-                    <p className="text-xs font-bold text-gray-900">Simulated Two-Factor Authentication</p>
-                    <p className="text-[11px] text-gray-500">Require simulated verification prompts for sensitive demo changes</p>
+                    <p className="text-xs font-bold text-gray-900">Two-Factor Authentication</p>
+                    <p className="text-[11px] text-gray-500">Require verification prompts for sensitive changes</p>
                   </div>
                   <input
                     type="checkbox"
@@ -302,7 +302,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                 <label className="flex items-center justify-between p-3.5 rounded-xl border border-gray-200 cursor-pointer">
                   <div>
                     <p className="text-xs font-bold text-gray-900">Sign-In Security Alerts</p>
-                    <p className="text-[11px] text-gray-500">Log and surface alerts when a new demo session starts</p>
+                    <p className="text-[11px] text-gray-500">Log and surface alerts when a new session starts</p>
                   </div>
                   <input
                     type="checkbox"
@@ -315,7 +315,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                 <label className="flex items-center justify-between p-3.5 rounded-xl border border-gray-200 cursor-pointer">
                   <div>
                     <p className="text-xs font-bold text-gray-900">Paperless Statements &amp; Privacy Mode</p>
-                    <p className="text-[11px] text-gray-500">Deliver simulated monthly statements electronically</p>
+                    <p className="text-[11px] text-gray-500">Deliver monthly statements electronically</p>
                   </div>
                   <input
                     type="checkbox"
@@ -366,7 +366,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
           {section === 'statements' && (
             <div className="space-y-4">
               <p className="text-xs text-gray-600">
-                View simulated monthly statements and closing summaries for your demonstration accounts.
+                View monthly statements and closing summaries for your accounts.
               </p>
               <div className="divide-y divide-gray-200 border border-gray-200 rounded-xl overflow-hidden">
                 {statements.map((st) => (
@@ -398,15 +398,15 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
           {section === 'help' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-6 space-y-3">
-                <h3 className="text-sm font-bold text-gray-900">Demonstration FAQ</h3>
+                <h3 className="text-sm font-bold text-gray-900">Account Services FAQ</h3>
                 <div className="space-y-2.5 text-xs">
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <p className="font-bold text-gray-900">Is Meridian Crest Bank a real bank?</p>
-                    <p className="text-gray-600 mt-1">No. This is a fictional simulated banking demonstration application. No real money, cards, or external payment networks are connected.</p>
+                    <p className="font-bold text-gray-900">Are these banking services connected to real banking networks?</p>
+                    <p className="text-gray-600 mt-1">No. This is an unofficial concept and is not connected to real banking networks. No real money, cards, or external payment networks are involved.</p>
                   </div>
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
                     <p className="font-bold text-gray-900">Do transfers and bill payments update balances?</p>
-                    <p className="text-gray-600 mt-1">Yes. Transfers, simulated Zelle® payments, Bill Pay, and Check Deposits update the demonstration database atomically and create matching transaction records.</p>
+                    <p className="text-gray-600 mt-1">Transfers, Zelle®-style payments, Bill Pay, and Check Deposits update the account activity shown in this concept. They do not move real funds or connect to external payment networks.</p>
                   </div>
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
                     <p className="font-bold text-gray-900">How do I access the Administrator Console?</p>
@@ -416,11 +416,11 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
               </div>
 
               <div className="lg:col-span-6">
-                <h3 className="text-sm font-bold text-gray-900 mb-3">Send Simulated Support Inquiry</h3>
+                <h3 className="text-sm font-bold text-gray-900 mb-3">Send Support Inquiry</h3>
                 {helpSubmitted ? (
                   <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900 space-y-2">
-                    <p className="font-bold">Simulated Support Request Logged</p>
-                    <p>Thank you. Our simulated demonstration support desk received your inquiry.</p>
+                    <p className="font-bold">Support Request Logged</p>
+                    <p>Thank you. Your support inquiry has been recorded in this concept.</p>
                     <button
                       type="button"
                       onClick={() => setHelpSubmitted(false)}
@@ -476,7 +476,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
           <div className="bg-white rounded-xl max-w-lg w-full shadow-2xl overflow-hidden">
             <div className="bg-[#012169] px-5 py-4 text-white flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold">Meridian Crest Bank — Simulated Statement</h3>
+                <h3 className="text-sm font-bold">Bank of America — Account Statement</h3>
                 <p className="text-xs text-blue-200">{viewingStatement.periodLabel}</p>
               </div>
               <button type="button" onClick={() => setViewingStatement(null)} className="p-1 hover:bg-white/15 rounded-full cursor-pointer">
@@ -499,7 +499,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                 <span className="text-right font-bold text-black tabular-nums pt-2 border-t border-gray-100">{formatCurrency(viewingStatement.closingBalance)}</span>
               </div>
               <p className="text-[11px] text-gray-500 pt-2">
-                Simulated Banking Demonstration Statement — For Testing and Educational Review Only.
+                Account activity shown is illustrative and is not an official bank statement.
               </p>
             </div>
             <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
