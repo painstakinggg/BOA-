@@ -234,7 +234,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
           <div className="bg-white rounded-xl border border-gray-200 px-4 py-3 text-[11px] text-gray-600 flex items-start gap-2.5">
             <ShieldAlert className="w-4 h-4 text-[#9E1B32] shrink-0 mt-0.5" />
             <span>
-              <strong className="text-gray-900">Simulated Banking Demonstration:</strong> Meridian Crest Bank is a fictional educational demo. No real money, accounts, or payment networks are connected.
+              This account information is illustrative and is not connected to real bank accounts or payment networks.
             </span>
           </div>
         </div>
