@@ -114,10 +114,10 @@ export const BankingShell: React.FC<BankingShellProps> = ({
                 </span>
                 <span>
                   <span className="block text-sm font-bold text-gray-900 leading-none">
-                    Meridian Crest Bank
+                    Bank of America
                   </span>
                   <span className="block text-[11px] text-gray-500 mt-0.5 leading-none">
-                    Simulated Banking Demo
+                    Unofficial concept
                   </span>
                 </span>
               </button>
