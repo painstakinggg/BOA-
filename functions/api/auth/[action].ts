@@ -66,7 +66,9 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "login" && request.method === "POST") {
-    const body = await readJson<{ email?: unknown; password?: unknown }>(request);
+    let body: { email?: unknown; password?: unknown };
+    try { body = await readJson<{ email?: unknown; password?: unknown }>(request); }
+    catch { return errorJson("Invalid JSON request body.", 400); }
     const identifier = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
     if (!identifier || !password) {
@@ -100,7 +102,9 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "register" && request.method === "POST") {
-    const body = await readJson<{ fullName?: unknown; email?: unknown; password?: unknown }>(request);
+    let body: { fullName?: unknown; email?: unknown; password?: unknown };
+    try { body = await readJson<{ fullName?: unknown; email?: unknown; password?: unknown }>(request); }
+    catch { return errorJson("Invalid JSON request body.", 400); }
     const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
@@ -184,7 +188,9 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "admin-login" && request.method === "POST") {
-    const body = await readJson<{ email?: unknown; password?: unknown }>(request);
+    let body: { email?: unknown; password?: unknown };
+    try { body = await readJson<{ email?: unknown; password?: unknown }>(request); }
+    catch { return errorJson("Invalid JSON request body.", 400); }
     const identifier = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
     if (!identifier || !password) {
@@ -243,7 +249,9 @@ export async function onRequest(context: ActionContext): Promise<Response> {
 
 
   if (action === "request-reset" && request.method === "POST") {
-    const body = await readJson<{ email?: unknown }>(request);
+    let body: { email?: unknown };
+    try { body = await readJson<{ email?: unknown }>(request); }
+    catch { return errorJson("Invalid JSON request body.", 400); }
     const identifier = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     if (!identifier) return errorJson("Please enter your demonstration email or username.", 400);
 
@@ -277,7 +285,9 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "reset-password" && request.method === "POST") {
-    const body = await readJson<{ email?: unknown; code?: unknown; newPassword?: unknown }>(request);
+    let body: { email?: unknown; code?: unknown; newPassword?: unknown };
+    try { body = await readJson<{ email?: unknown; code?: unknown; newPassword?: unknown }>(request); }
+    catch { return errorJson("Invalid JSON request body.", 400); }
     const identifier = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const code = typeof body.code === "string" ? body.code.trim() : "";
     const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
