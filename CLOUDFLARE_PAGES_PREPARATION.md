@@ -70,3 +70,20 @@ The preparation branch now also contains:
 - `functions/api/auth/[action].ts`: Pages Function handlers for customer demo sign-in, customer password login, administrator status/login, logout, and current-user lookup.
 
 The auth migration is intentionally incomplete. Registration, password-reset, initial administrator claim, and the remaining customer/account/transaction/admin APIs are not migrated yet. Password hashes created by the original Express server use scrypt and cannot be verified by the new Workers PBKDF2 helper; existing accounts therefore need an explicit secure migration/reset path before this branch can be considered deployable. Do not provision or deploy until the full route set, schema compatibility, tests, and legacy-account strategy are complete.
+
+
+## Additional Pages Function endpoints added
+
+The preparation branch now includes these further D1-backed endpoints:
+
+- Authentication: `POST /api/auth/request-reset`, `POST /api/auth/reset-password`, and `POST /api/auth/admin-claim`.
+- Accounts: `GET /api/accounts` and `GET /api/accounts/:id`.
+- Transactions: `GET /api/transactions`, including account, date, and text filters.
+- Dashboard: `GET /api/dashboard`, preserving the existing totals, spending categories, activity series, recent transactions, and notifications response structure.
+- Recipients: `GET /api/recipients`, `POST /api/recipients`, and `DELETE /api/recipients/:id`.
+
+The password-reset update uses a conditional D1 batch so a reset code can only be consumed once. Recipient and account queries are scoped to the authenticated customer.
+
+## Verification status
+
+These files have been committed, but a connected BOA workspace/build runner has not yet been established. Therefore TypeScript compilation, Pages route resolution, D1 migration execution, and automated route/security tests are still pending. No deployment or Cloudflare resource provisioning is authorized until those checks and the remaining API migration are complete.
