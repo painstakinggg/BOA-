@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+
+const port = Number(process.env.BOA_TEST_PORT || 8788);
+const base = `http://127.0.0.1:${port}`;
+const child = spawn(
+  process.execPath,
+  ["node_modules/wrangler/bin/wrangler.js", "pages", "dev", "dist", "--local", "--ip", "127.0.0.1", "--port", String(port)],
+  { stdio: ["ignore", "pipe", "pipe"], env: process.env },
+);
+let serverOutput = "";
+child.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
+child.stderr.on("data", (chunk) => { serverOutput += chunk.toString(); });
+
+async function waitForServer() {
+  const deadline = Date.now() + 45_000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) throw new Error(`Pages dev exited early.\n${serverOutput}`);
+    try {
+      const response = await fetch(`${base}/api/health`);
+      if (response.ok) return;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(`Pages dev did not become ready.\n${serverOutput}`);
+}
+
+async function request(path, { method = "GET", token, body } = {}) {
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const response = await fetch(`${base}${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  let data;
+  try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
+  return { status: response.status, data };
+}
+
+try {
+  await waitForServer();
+
+  const health = await request("/api/health");
+  assert.equal(health.status, 200, "health endpoint should be available");
+
+  const unauthenticated = await request("/api/accounts");
+  assert.equal(unauthenticated.status, 401, "account data must require authentication");
+
+  const login = await request("/api/auth/demo-customer", { method: "POST", body: {} });
+  assert.equal(login.status, 200, "seeded demo customer should be able to create a session");
+  assert.ok(login.data.token, "demo login should return a session token");
+  const token = login.data.token;
+
+  const accountsResult = await request("/api/accounts", { token });
+  assert.equal(accountsResult.status, 200, "customer should retrieve their accounts");
+  assert.ok(Array.isArray(accountsResult.data.accounts) && accountsResult.data.accounts.length >= 2);
+  const [source, destination] = accountsResult.data.accounts;
+  const initialTotal = Number(source.availableBalance) + Number(destination.availableBalance);
+
+  const forbiddenAdmin = await request("/api/admin/overview", { token });
+  assert.equal(forbiddenAdmin.status, 403, "customer session must not access administrator endpoints");
+
+  const crossCustomerAccount = await request("/api/accounts/4", { token });
+  assert.equal(crossCustomerAccount.status, 404, "customer must not read another customer's account");
+
+  const invalidTransfer = await request("/api/transfers", {
+    method: "POST", token,
+    body: { transferKind: "internal", sourceAccountId: source.id, destinationAccountId: source.id, amount: 10 },
+  });
+  assert.equal(invalidTransfer.status, 400, "same-account transfer must be rejected");
+
+  const transfer = await request("/api/transfers", {
+    method: "POST", token,
+    body: { transferKind: "internal", sourceAccountId: source.id, destinationAccountId: destination.id, amount: 1.25, memo: "CI integration test" },
+  });
+  assert.equal(transfer.status, 201, `valid simulated transfer should succeed: ${JSON.stringify(transfer.data)}`);
+
+  const afterTransfer = await request("/api/accounts", { token });
+  const updatedSource = afterTransfer.data.accounts.find((account) => account.id === source.id);
+  const updatedDestination = afterTransfer.data.accounts.find((account) => account.id === destination.id);
+  assert.equal(Number(updatedSource.availableBalance), Number(source.availableBalance) - 1.25);
+  assert.equal(Number(updatedDestination.availableBalance), Number(destination.availableBalance) + 1.25);
+  assert.equal(
+    Number(updatedSource.availableBalance) + Number(updatedDestination.availableBalance),
+    initialTotal,
+    "internal transfer must conserve the combined available balance",
+  );
+
+  const billersResult = await request("/api/billers", { token });
+  assert.equal(billersResult.status, 200, "customer should retrieve billers");
+  const biller = billersResult.data.billers?.[0];
+  assert.ok(biller, "seeded biller should exist");
+  const scheduledPayment = await request("/api/bill-payments", {
+    method: "POST", token,
+    body: { billerId: biller.id, accountId: updatedSource.id, amount: 2.5, scheduledDate: "2099-01-01", memo: "CI scheduled payment" },
+  });
+  assert.equal(scheduledPayment.status, 201, `scheduled simulated bill payment should succeed: ${JSON.stringify(scheduledPayment.data)}`);
+  const cancelledPayment = await request(`/api/bill-payments/${scheduledPayment.data.payment.id}/cancel`, { method: "POST", token, body: {} });
+  assert.equal(cancelledPayment.status, 200, "scheduled payment should be cancellable");
+
+  const opened = await request("/api/accounts/open", {
+    method: "POST", token,
+    body: { accountType: "Savings", nickname: "CI Integration Savings", initialDeposit: 25 },
+  });
+  assert.equal(opened.status, 201, `account opening should succeed: ${JSON.stringify(opened.data)}`);
+  assert.equal(Number(opened.data.account.availableBalance), 25, "opening deposit should be reflected in the new account");
+
+  const cart = await request("/api/cart", { token });
+  assert.equal(cart.status, 200, "customer should retrieve their seeded cart");
+  if (Array.isArray(cart.data.items) && cart.data.items.length > 0) {
+    const checkout = await request("/api/cart/checkout", { method: "POST", token, body: {} });
+    assert.equal(checkout.status, 200, `simulated product application checkout should succeed: ${JSON.stringify(checkout.data)}`);
+    assert.ok(Number(checkout.data.count) > 0);
+  }
+
+  console.log("Pages Functions endpoint integration checks passed.");
+  console.log("Validated authentication, role isolation, account ownership, transfer balance conservation, scheduled bill-pay cancellation, account opening, and cart checkout.");
+} finally {
+  child.kill("SIGTERM");
+}
