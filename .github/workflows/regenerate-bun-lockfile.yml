@@ -1,0 +1,36 @@
+name: Regenerate BOA Bun lockfile
+
+on:
+  push:
+    branches:
+      - cloudflare-pages-functions-prep
+    paths:
+      - .github/workflows/regenerate-bun-lockfile.yml
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Preview preparation branch
+        uses: actions/checkout@v4
+        with:
+          ref: cloudflare-pages-functions-prep
+          fetch-depth: 0
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Regenerate lockfile from package.json
+        run: bun install --lockfile-only
+      - name: Commit regenerated lockfile
+        run: |
+          if git diff --quiet -- bun.lock; then
+            echo "bun.lock is already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bun.lock
+          git commit -m "chore: regenerate Bun lockfile"
+          git push origin HEAD:cloudflare-pages-functions-prep
