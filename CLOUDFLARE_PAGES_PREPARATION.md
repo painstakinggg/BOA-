@@ -200,3 +200,8 @@ This is a compatibility path, not an automatic hash migration. Validate it with 
 `npm run verify:migrations` exposes this check. `.github/workflows/boa-prep-checks.yml` runs dependency installation, the migration smoke test, TypeScript checks (`npm run lint`), and the Vite production build on pushes and pull requests targeting `cloudflare-pages-functions-prep`.
 
 The workflow has been triggered on the prep branch. At the time of this documentation update, dependency installation is still in progress; no migration, TypeScript, or build result is claimed yet. The migration smoke test uses SQLite via the existing `better-sqlite3` development dependency and is not a substitute for applying migrations to Cloudflare D1.
+## TypeScript CI findings and corrections
+
+The first completed CI validation run passed dependency installation and `npm run verify:migrations`, then failed `tsc --noEmit`. The errors identified six incorrect relative imports to `functions/_shared` and two Web Crypto `BufferSource` typing mismatches. The route imports were corrected in the admin customer, admin notifications, dashboard, statements, and transactions handlers. The PBKDF2 helper now copies salt bytes into a concrete `ArrayBuffer` before passing them to Web Crypto; hashing parameters and iteration counts were not weakened.
+
+A fresh GitHub Actions run was triggered for commit `9cf8d9307f9d155714cd555d2d8454859d52f831`. Its final result has not yet been confirmed. The earlier migration smoke test remains green; frontend build and D1 integration validation are still outstanding.
