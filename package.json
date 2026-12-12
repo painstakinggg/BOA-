@@ -11,7 +11,8 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "verify:migrations": "node scripts/verify-migrations.mjs",
-    "verify:d1": "wrangler d1 migrations apply boa-local --local"
+    "verify:d1": "wrangler d1 migrations apply boa-local --local",
+    "verify:endpoints": "node scripts/verify-endpoints.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
