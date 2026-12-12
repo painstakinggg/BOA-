@@ -57,7 +57,9 @@ try {
   const accountsResult = await request("/api/accounts", { token });
   assert.equal(accountsResult.status, 200, "customer should retrieve their accounts");
   assert.ok(Array.isArray(accountsResult.data.accounts) && accountsResult.data.accounts.length >= 2);
-  const [source, destination] = accountsResult.data.accounts;
+  const source = accountsResult.data.accounts.find((account) => account.accountType === "Checking");
+  const destination = accountsResult.data.accounts.find((account) => account.accountType === "Savings");
+  assert.ok(source && destination, "seeded customer must have checking and savings accounts");
   const initialTotal = Number(source.availableBalance) + Number(destination.availableBalance);
 
   const forbiddenAdmin = await request("/api/admin/overview", { token });
