@@ -149,7 +149,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
                   />
                 </div>
                 <p className="text-[11px] text-gray-500">
-                  Eligibility: {applyingProduct.eligibility} (Demonstration application only — no credit pull).
+                  Eligibility: {applyingProduct.eligibility} (Preview request only — no credit pull).
                 </p>
                 <div className="flex items-center gap-3 pt-2">
                   <button
