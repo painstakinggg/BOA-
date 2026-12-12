@@ -1,5 +1,5 @@
-import { all, json, type Env } from "../../_shared/d1";
-import { requireSession, roleError } from "../../_shared/auth";
+import { all, json, type Env } from "../_shared/d1";
+import { requireSession, roleError } from "../_shared/auth";
 
 interface Context { request: Request; env: Env; }
 interface AccountRow {
