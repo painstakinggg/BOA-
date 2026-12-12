@@ -277,7 +277,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
             <ShieldCheck className="w-4 h-4 text-[#0167C2] shrink-0 mt-0.5" />
             <div>
               <span className="font-semibold text-gray-900">Simulated Demonstration Environment:</span>{' '}
-              Bank of America is a fictional institution. All balances, transfers, and cards are simulated. Never enter real bank passwords, card numbers, or PINs.
+              This is an unofficial concept and is not affiliated with or endorsed by Bank of America. All balances, transfers, and cards are simulated. Never enter real bank passwords, card numbers, or PINs.
             </div>
           </div>
 
