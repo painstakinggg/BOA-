@@ -231,7 +231,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
             </div>
           </section>
 
-          <div className="px-0 py-2 text-[11px] text-gray-600">
+          <div className="px-0 py-2 text-[11px] text-white">
             This account information is illustrative and is not connected to real bank accounts or payment networks.
           </div>
         </div>
