@@ -156,6 +156,38 @@ try {
     assert.ok(Number(checkout.data.count) > 0);
   }
 
+  const recipientCreated = await request("/api/recipients", {
+    method: "POST", token,
+    body: { name: "CI Zelle Recipient", email: "ci-recipient@example.demo", phone: "5550109999", bankName: "Demo Partner Bank" },
+  });
+  assert.equal(recipientCreated.status, 201, "customer should be able to add a recipient");
+  const beforeZelle = await request("/api/accounts", { token });
+  const zelleBalance = Number(beforeZelle.data.accounts.find((account) => account.id === source.id).availableBalance);
+  const zelle = await request("/api/transfers", {
+    method: "POST", token,
+    body: { transferKind: "zelle", sourceAccountId: source.id, recipientId: recipientCreated.data.recipient.id, amount: 1, memo: "CI simulated recipient transfer" },
+  });
+  assert.equal(zelle.status, 201, "simulated recipient transfer should succeed");
+  const afterZelle = await request("/api/accounts", { token });
+  assert.equal(Number(afterZelle.data.accounts.find((account) => account.id === source.id).availableBalance), zelleBalance - 1);
+
+  const checkImage = "data:image/png;base64,iVBORw0KGgo=";
+  const beforeCheck = Number(afterZelle.data.accounts.find((account) => account.id === source.id).availableBalance);
+  const checkDeposit = await request("/api/check-deposits", {
+    method: "POST", token,
+    body: { accountId: source.id, amount: 12.34, checkNumber: "CI-1042", frontImageData: checkImage, backImageData: checkImage },
+  });
+  assert.equal(checkDeposit.status, 201, "simulated check deposit should succeed");
+  const afterCheck = await request("/api/accounts", { token });
+  assert.equal(Number(afterCheck.data.accounts.find((account) => account.id === source.id).availableBalance), beforeCheck + 12.34);
+  const deposits = await request("/api/check-deposits", { token });
+  assert.ok(deposits.data.deposits.some((deposit) => deposit.id === checkDeposit.data.deposit.id));
+  const invalidCheck = await request("/api/check-deposits", {
+    method: "POST", token,
+    body: { accountId: source.id, amount: 10, frontImageData: "invalid", backImageData: checkImage },
+  });
+  assert.equal(invalidCheck.status, 400);
+
   console.log("Pages Functions endpoint integration checks passed.");
   console.log("Validated authentication, role isolation, account ownership, transfer balance conservation, scheduled bill-pay cancellation, account opening, and cart checkout.");
 } finally {
