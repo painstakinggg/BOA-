@@ -186,3 +186,10 @@ The D1 seed migration now also preserves the original second sample customer (`a
 A directory-level inventory of `functions/api` confirms that the Pages Functions tree contains handlers for each original API group: health, auth, accounts, transactions, dashboard, recipients, transfers, billers, bill payments, check deposits, notifications, products, cart, product applications, rewards, statements, profile/settings, and administrator operations. This confirms route-group presence only; request/response parity and route resolution still require automated checks.
 
 The repository currently has no package lockfile or Wrangler configuration. A reproducible dependency install and local Pages Functions/D1 test harness therefore need to be established before claiming a successful build or runtime verification. No CI workflow was added that would give a misleading green check without those prerequisites.
+## Legacy password compatibility decision
+
+The original Node server stores passwords as Node `scrypt` hashes (`salt:hexDigest`). The Cloudflare Pages implementation currently writes and verifies PBKDF2-HMAC-SHA256 hashes using Web Crypto. Rather than weaken the new verifier or pretend legacy hashes are compatible, customer login now detects the old scrypt format and directs the user to the existing simulated password-reset flow. A successful reset replaces that user's stored hash with PBKDF2.
+
+For an administrator whose old `system_settings.admin_password_hash` is already populated with a scrypt hash, configure the new `ADMIN_DEMO_PASSCODE` as a Cloudflare Pages secret before enabling administrator login. The new admin login path checks this secret first, avoiding an unsafe public re-claim path. Do not put it in a `VITE_` variable or commit it to the repository.
+
+This is a compatibility path, not an automatic hash migration. Validate it with imported legacy customer/admin records before production-like use. Reset codes are currently returned in `demoInboxCode` because this application is explicitly a simulated banking demonstration.
