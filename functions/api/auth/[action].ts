@@ -6,6 +6,8 @@ import {
   requireSession,
   writeAuditLog,
 } from "../../_shared/auth";
+import { enforceAuthRateLimit } from "../../_shared/rate-limit";
+import { sha256Hex } from "../../_shared/crypto";
 import {
   hashPassword,
   hashSessionToken,
@@ -41,6 +43,23 @@ async function findUserByIdentifier(env: Env, identifier: string, role: "custome
 export async function onRequest(context: ActionContext): Promise<Response> {
   const { request, env, params } = context;
   const action = params.action;
+
+  const rateLimitPolicies: Record<string, { limit: number; windowSeconds: number }> = {
+    login: { limit: 8, windowSeconds: 15 * 60 },
+    "admin-login": { limit: 5, windowSeconds: 15 * 60 },
+    register: { limit: 5, windowSeconds: 60 * 60 },
+    "request-reset": { limit: 3, windowSeconds: 60 * 60 },
+    "reset-password": { limit: 6, windowSeconds: 15 * 60 },
+    "demo-customer": { limit: 10, windowSeconds: 60 * 60 },
+  };
+  const policy = rateLimitPolicies[action];
+  if (policy && request.method === "POST") {
+    const limited = await enforceAuthRateLimit(request, env, {
+      action,
+      ...policy,
+    });
+    if (limited) return limited;
+  }
 
   if (action === "admin-status" && request.method === "GET") {
     const setting = await first<{ value: string }>(
@@ -271,11 +290,12 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     const code = String(100000 + (bytes[0] % 900000));
     const now = new Date();
     const expires = new Date(now.getTime() + 15 * 60 * 1000);
+    const codeHash = await sha256Hex(code);
     await run(
       env.DB,
       `INSERT INTO password_resets (user_id, code, expires_at, used, created_at)
        VALUES (?, ?, ?, 0, ?)`,
-      [user.id, code, expires.toISOString(), now.toISOString()],
+      [user.id, codeHash, expires.toISOString(), now.toISOString()],
     );
     return json({
       message: "Simulated password reset code generated.",
@@ -309,7 +329,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       `SELECT id, expires_at FROM password_resets
        WHERE user_id = ? AND code = ? AND used = 0
        ORDER BY id DESC LIMIT 1`,
-      [user.id, code],
+      [user.id, await sha256Hex(code)],
     );
     if (!reset || new Date(reset.expires_at).getTime() < Date.now()) {
       return errorJson("Invalid or expired simulated reset code.", 400);
