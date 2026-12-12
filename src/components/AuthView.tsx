@@ -21,7 +21,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
   const [showPassword, setShowPassword] = useState(false);
 
   // Password reset demo states
-  const [resetEmail, setResetEmail] = useState('customer@example.com');
+  const [resetEmail, setResetEmail] = useState('Painstakingweb@gmail.com');
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
