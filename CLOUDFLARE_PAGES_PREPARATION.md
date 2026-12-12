@@ -212,3 +212,16 @@ Added `wrangler.jsonc` for Cloudflare Pages with `dist` as the build output, the
 Added Wrangler 4.162.x as a development dependency and `npm run verify:d1`, which applies the complete migration set to Wrangler's local D1 emulator. CI now runs this after the SQLite migration smoke test. The workflow run for commit `c51c3540f8a3db641dfdcc3b720d981c3d8089c8` completed successfully: dependency installation, SQLite migration smoke test, local D1 migration application, TypeScript checks, and Vite production build all passed.
 
 This validates that both migration files apply under Wrangler's local D1 environment. It does not create a remote D1 database, test live Pages bindings/secrets, or prove every API handler's transactional behavior. The next verification stage remains endpoint-level D1 tests, especially money movement, registration rollback, and admin balance changes.
+## Endpoint integration testing and financial consistency fixes
+
+Added `scripts/verify-endpoints.mjs` and `npm run verify:endpoints`. CI now starts the built site with `wrangler pages dev` against the same local D1 database created by the migration step, then exercises the real Pages Functions HTTP routes.
+
+The endpoint checks cover health, unauthenticated access rejection, demo-customer session creation, customer/admin role separation, cross-customer account isolation, invalid same-account transfer rejection, a successful internal transfer, eight concurrent transfers with exact source debits and destination credits, immediate bill payment, insufficient-funds payment rejection without a stray payment row, scheduled bill payment and cancellation, account opening with an initial deposit, and cart checkout.
+
+The first endpoint run caught an error in the test fixture: it selected the first two accounts by ID, but the second account was a credit card rather than a savings account. The test now selects accounts by their declared account types; no production account data or behavior was changed to accommodate the test.
+
+Two money-movement race conditions were corrected before the successful run. Transfers now update balances arithmetically inside a D1 batch, and dependent transaction/transfer/notification records are conditional on the preceding balance update. Immediate bill payments now debit the account and insert the payment, transaction, and notification within one D1 batch; failed balance updates leave no payment record. Administrator balance adjustments were also changed to atomic arithmetic updates, with a conditional debit guard for deposit accounts.
+
+CI run `49020674524` completed successfully on the preparation branch. All steps passed: dependency installation, SQLite migration smoke test, local D1 migrations, TypeScript, Vite build, and the endpoint integration suite. The endpoint tests use a local D1 emulator and seeded synthetic accounts; they do not connect to a real bank or execute real financial transfers.
+
+Remaining verification: administrator balance-adjustment behavior has been hardened in code but is not yet covered by an authenticated administrator integration test. Registration rollback, password reset, Zelle recipient transfer, check-deposit behavior, and additional concurrency/failure-injection cases also remain to be tested. No remote Cloudflare resources or deployments have been created.
