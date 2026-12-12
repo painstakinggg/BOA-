@@ -44,7 +44,7 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
     setSuccessMsg(null);
     const pts = Number(redeemPoints);
     if (!Number.isFinite(pts) || pts < 1000) {
-      setError('Minimum simulated redemption is 1,000 points ($10.00).');
+      setError('Minimum redemption is 1,000 points ($10.00).');
       return;
     }
     setSubmitting(true);
@@ -57,12 +57,12 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
         }),
       });
       setSuccessMsg(
-        `Redeemed ${res.redeemedPoints.toLocaleString()} simulated points for ${formatCurrency(res.cashValue)} (${res.referenceCode}).`
+        `Redeemed ${res.redeemedPoints.toLocaleString()} points for ${formatCurrency(res.cashValue)} (${res.referenceCode}).`
       );
       await loadRewards();
       onBalancesUpdated();
     } catch (err: any) {
-      setError(err?.message || 'Unable to redeem simulated rewards.');
+      setError(err?.message || 'Unable to redeem rewards.');
     } finally {
       setSubmitting(false);
     }
@@ -89,7 +89,7 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
             </div>
           </div>
           <div className="text-right">
-            <p className="text-xs text-blue-200">Available Rewards (Simulated)</p>
+            <p className="text-xs text-blue-200">Available Rewards</p>
             <p className="text-2xl font-bold tabular-nums">
               {rewards.pointsBalance.toLocaleString()} pts
             </p>
@@ -111,12 +111,12 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
               ))}
             </ul>
             <p className="text-[11px] text-gray-500 pt-2">
-              Simulated Tier Progress: {rewards.pointsToNextTier.toLocaleString()} qualifying points away from {rewards.nextTier}.
+              Tier Progress: {rewards.pointsToNextTier.toLocaleString()} qualifying points away from {rewards.nextTier}.
             </p>
           </div>
 
           <div className="lg:col-span-6 bg-gray-50 rounded-xl p-4 border border-gray-200 space-y-3">
-            <h3 className="text-sm font-bold text-gray-900">Redeem Simulated Points</h3>
+            <h3 className="text-sm font-bold text-gray-900">Redeem Points</h3>
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-xs flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -167,7 +167,7 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
                 disabled={submitting || rewards.pointsBalance < 1000}
                 className="w-full py-2.5 bg-[#0167C2] hover:bg-[#00529B] disabled:opacity-50 text-white text-xs font-semibold rounded-lg cursor-pointer"
               >
-                {submitting ? 'Redeeming...' : `Redeem ${formatCurrency((Number(redeemPoints) || 0) / 100)} (Simulated)`}
+                {submitting ? 'Redeeming...' : `Redeem ${formatCurrency((Number(redeemPoints) || 0) / 100)}`}
               </button>
             </form>
           </div>
