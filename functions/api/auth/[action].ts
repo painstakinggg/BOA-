@@ -1,4 +1,4 @@
-import { errorJson, first, json, readJson, run, type Env } from "../../_shared/d1";
+import { errorJson, first, json, readJson, run, type Env } from "../../_shared/d1";\nimport { seedCustomerPortfolio } from "../../_shared/seed-customer";
 import {
   createSession,
   formatUserRow,
@@ -90,6 +90,90 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       "user", String(row.id), "Customer signed in with password",
     );
     return json({ token, user: formatUserRow(row) });
+  }
+
+  if (action === "register" && request.method === "POST") {
+    const body = await readJson<{ fullName?: unknown; email?: unknown; password?: unknown }>(request);
+    const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+
+    if (fullName.length < 2 || fullName.length > 80) {
+      return errorJson("Full name must be between 2 and 80 characters.", 400);
+    }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      return errorJson("Please provide a valid demonstration email address.", 400);
+    }
+    if (password.length < 8) {
+      return errorJson("Demonstration password must be at least 8 characters.", 400);
+    }
+
+    const existing = await first<{ id: number }>(
+      env.DB, "SELECT id FROM users WHERE LOWER(email) = ?", [email],
+    );
+    if (existing) {
+      return errorJson("An account with that demonstration email already exists.", 409);
+    }
+
+    const customerRole = await first<{ id: number }>(
+      env.DB, "SELECT id FROM roles WHERE name = 'customer'",
+    );
+    if (!customerRole) return errorJson("Customer role is not configured.", 500);
+
+    const localPart = email.split("@")[0].replace(/[^a-z0-9._-]/g, "") || "customer";
+    let username = "";
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const random = crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000;
+      const candidate = `${localPart}.${random}`;
+      const collision = await first<{ id: number }>(
+        env.DB, "SELECT id FROM users WHERE username = ?", [candidate],
+      );
+      if (!collision) { username = candidate; break; }
+    }
+    if (!username) return errorJson("Could not create a unique customer username. Please try registering again.", 503);
+
+    const firstName = fullName.split(/\\s+/)[0] || "Customer";
+    const now = new Date().toISOString();
+    const passwordHash = await hashPassword(password);
+    const created = await first<{ id: number }>(
+      env.DB,
+      `INSERT INTO users (
+        email, username, full_name, greeting_name, phone, address_line, city, state, postal_code,
+        password_hash, role_id, membership_tier, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      RETURNING id`,
+      [
+        email, username, fullName, firstName, "(555) 010-2000", "100 Demo Boulevard",
+        "Austin", "TX", "78701", passwordHash, customerRole.id,
+        "Preferred Rewards Member", now, now,
+      ],
+    );
+    if (!created) return errorJson("Customer profile could not be created.", 500);
+
+    try {
+      await seedCustomerPortfolio(env, Number(created.id));
+    } catch {
+      await run(env.DB, "DELETE FROM users WHERE id = ?", [created.id]);
+      return errorJson("Customer portfolio setup failed. Please try registering again.", 500);
+    }
+
+    const row = await first<UserRow>(
+      env.DB,
+      `SELECT u.*, r.name AS role_name
+       FROM users u JOIN roles r ON u.role_id = r.id WHERE u.id = ?`,
+      [created.id],
+    );
+    if (!row) {
+      await run(env.DB, "DELETE FROM users WHERE id = ?", [created.id]);
+      return errorJson("Customer profile could not be loaded after setup.", 500);
+    }
+
+    const token = await createSession(env, row.id, "customer");
+    await writeAuditLog(
+      env, row.id, row.email, "customer", "CUSTOMER_REGISTER",
+      "user", String(row.id), "Created new demonstration customer profile",
+    );
+    return json({ token, user: formatUserRow(row) }, 201);
   }
 
   if (action === "admin-login" && request.method === "POST") {
