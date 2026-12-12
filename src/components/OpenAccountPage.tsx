@@ -23,12 +23,12 @@ export const OpenAccountPage: React.FC<OpenAccountPageProps> = ({ onBack, onAcco
     e.preventDefault();
     setError(null);
     if (nickname.trim().length < 2) {
-      setError('Please enter a nickname for your new simulated account.');
+      setError('Please enter a nickname for the new account.');
       return;
     }
     const amt = Number(initialDeposit || 0);
     if (!Number.isFinite(amt) || amt < 0 || amt > 100000) {
-      setError('Initial simulated deposit must be between $0 and $100,000.');
+      setError('Initial deposit amount must be between $0 and $100,000.');
       return;
     }
     setStep('review');
@@ -50,7 +50,7 @@ export const OpenAccountPage: React.FC<OpenAccountPageProps> = ({ onBack, onAcco
       setRefCode(res.referenceCode);
       setStep('done');
     } catch (err: any) {
-      setError(err?.message || 'Unable to open simulated account.');
+      setError(err?.message || 'Unable to open account.');
     } finally {
       setLoading(false);
     }
@@ -68,9 +68,9 @@ export const OpenAccountPage: React.FC<OpenAccountPageProps> = ({ onBack, onAcco
 
       <div className="bg-white rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] overflow-hidden">
         <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-6 py-4 text-white">
-          <h2 className="text-lg font-bold">Open New Simulated Account</h2>
+          <h2 className="text-lg font-bold">Open New Account</h2>
           <p className="text-xs text-white/85 mt-0.5">
-            Meridian Crest Bank Demonstration Account Application
+            Account Application
           </p>
         </div>
 
@@ -128,7 +128,7 @@ export const OpenAccountPage: React.FC<OpenAccountPageProps> = ({ onBack, onAcco
               {accountType !== 'Credit Card' && (
                 <div>
                   <label htmlFor="new-acc-dep" className="block text-xs font-bold text-gray-700 mb-1">
-                    3. Initial Simulated Opening Deposit (USD)
+                    3. Initial Opening Deposit (USD)
                   </label>
                   <input
                     id="new-acc-dep"
@@ -167,7 +167,7 @@ export const OpenAccountPage: React.FC<OpenAccountPageProps> = ({ onBack, onAcco
               <div className="bg-gray-50 rounded-xl p-4 space-y-2.5 text-sm border border-gray-200">
                 <div className="flex justify-between">
                   <span className="text-gray-500">Institution</span>
-                  <span className="font-semibold text-gray-900">Meridian Crest Bank (Simulated)</span>
+                  <span className="font-semibold text-gray-900">Bank of America</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-500">Account Type</span>
@@ -179,7 +179,7 @@ export const OpenAccountPage: React.FC<OpenAccountPageProps> = ({ onBack, onAcco
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-500">
-                    {accountType === 'Credit Card' ? 'Simulated Credit Limit' : 'Initial Simulated Deposit'}
+                    {accountType === 'Credit Card' ? 'Credit Limit' : 'Initial Deposit'}
                   </span>
                   <span className="font-bold tabular-nums text-gray-900">
                     {accountType === 'Credit Card' ? '$10,000.00' : formatCurrency(Number(initialDeposit || 0))}
@@ -202,7 +202,7 @@ export const OpenAccountPage: React.FC<OpenAccountPageProps> = ({ onBack, onAcco
                   disabled={loading}
                   className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
                 >
-                  {loading ? 'Submitting...' : 'Submit Simulated Application'}
+                  {loading ? 'Submitting...' : 'Submit Application'}
                 </button>
               </div>
             </div>
@@ -212,7 +212,7 @@ export const OpenAccountPage: React.FC<OpenAccountPageProps> = ({ onBack, onAcco
             <div className="text-center py-4 space-y-4">
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Simulated Account Opened!</h3>
+                <h3 className="text-lg font-bold text-gray-900">Account Request Recorded!</h3>
                 <p className="text-xs text-gray-500 mt-1">
                   Reference: <span className="font-mono font-semibold text-gray-800">{refCode}</span>
                 </p>
