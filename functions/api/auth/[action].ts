@@ -320,6 +320,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       env.DB.prepare(
         "UPDATE password_resets SET used = 1 WHERE id = ? AND user_id = ? AND used = 0",
       ).bind(reset.id, user.id),
+      env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
     ]);
     const changed = Number(results[0]?.meta?.changes ?? 0);
     if (changed !== 1) return errorJson("Invalid or expired simulated reset code.", 400);
