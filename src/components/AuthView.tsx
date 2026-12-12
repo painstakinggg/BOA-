@@ -272,15 +272,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
 
       <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
         <div className="w-full max-w-md space-y-4">
-          {/* Demonstration Notice Banner */}
-          <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 text-xs text-gray-600 flex items-start gap-2.5 shadow-xs">
-            <ShieldCheck className="w-4 h-4 text-[#0167C2] shrink-0 mt-0.5" />
-            <div>
-              <span className="font-semibold text-gray-900">Simulated Demonstration Environment:</span>{' '}
-              This is an unofficial concept and is not affiliated with or endorsed by Bank of America. All balances, transfers, and cards are simulated. Never enter real bank passwords, card numbers, or PINs.
-            </div>
-          </div>
-
           {portal === 'customer' ? (
             <div className="bg-white rounded-xl shadow-[0_2px_14px_rgba(0,0,0,0.07)] overflow-hidden">
               <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-6 py-4 text-white">
@@ -722,7 +713,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
       </main>
 
       <footer className="py-4 px-4 text-center text-xs text-gray-500 border-t border-gray-200 bg-white">
-        Bank of America · Unofficial Banking Concept · Not a Real Financial Institution
+        This is an unofficial concept and is not affiliated with or endorsed by Bank of America. All balances and account activity are illustrative; no real deposits, payments, or transfers are processed.
       </footer>
     </div>
   );
