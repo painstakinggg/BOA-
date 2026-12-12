@@ -1,0 +1,49 @@
+name: BOA preview preparation checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cloudflare-pages-functions-prep
+  pull_request:
+    branches:
+      - cloudflare-pages-functions-prep
+
+permissions:
+  contents: read
+
+concurrency:
+  group: boa-prep-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Migration, TypeScript, and frontend build checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out preparation branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Verify database migrations and seed data
+        run: npm run verify:migrations
+
+      - name: Apply migrations to local Cloudflare D1
+        run: npm run verify:d1
+
+      - name: TypeScript checks
+        run: npm run lint
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Verify Pages Functions endpoints against local D1
+        run: npm run verify:endpoints
