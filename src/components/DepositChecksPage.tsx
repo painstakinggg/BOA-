@@ -79,7 +79,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
       return;
     }
     if (!Number.isFinite(num) || num <= 0 || num > 50000) {
-      setError('Enter a valid simulated deposit amount between $0.01 and $50,000.00.');
+      setError('Enter a valid deposit amount between $0.01 and $50,000.00.');
       return;
     }
     if (!frontImage) {
@@ -112,7 +112,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
       await loadHistory();
       onBalancesUpdated();
     } catch (err: any) {
-      setError(err?.message || 'Unable to process simulated check deposit.');
+      setError(err?.message || 'Unable to process check deposit.');
     } finally {
       setLoading(false);
     }
@@ -125,9 +125,9 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
       <div className="bg-white rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] overflow-hidden">
         <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold">Mobile Check Deposit (Simulated)</h2>
+            <h2 className="text-lg font-bold">Mobile Check Deposit</h2>
             <p className="text-xs text-white/85 mt-0.5">
-              Upload front and back check images for simulated demonstration clearing
+              Upload front and back check images to review a deposit request
             </p>
           </div>
           <div className="flex gap-1.5 bg-black/15 p-1 rounded-lg">
@@ -223,7 +223,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                           onClick={() => setFrontImage(createSampleCheckDataUri('front', amount || '250.00'))}
                           className="text-[11px] font-semibold text-[#0167C2] hover:underline cursor-pointer"
                         >
-                          Use Sample Demo Check
+                          Use Sample Check
                         </button>
                       </div>
                       <input
@@ -237,7 +237,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                         <div className="space-y-2">
                           <img
                             src={frontImage}
-                            alt="Front of simulated check preview"
+                            alt="Front of check preview"
                             className="w-full h-40 object-contain bg-white rounded-lg border border-gray-200"
                           />
                           <button
@@ -270,7 +270,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                           onClick={() => setBackImage(createSampleCheckDataUri('back', amount || '250.00'))}
                           className="text-[11px] font-semibold text-[#0167C2] hover:underline cursor-pointer"
                         >
-                          Use Sample Demo Check
+                          Use Sample Check
                         </button>
                       </div>
                       <input
@@ -284,7 +284,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                         <div className="space-y-2">
                           <img
                             src={backImage}
-                            alt="Back of simulated check preview"
+                            alt="Back of check preview"
                             className="w-full h-40 object-contain bg-white rounded-lg border border-gray-200"
                           />
                           <button
@@ -310,7 +310,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                   </div>
 
                   <p className="text-[11px] text-gray-500">
-                    All check deposits are strictly simulated for demonstration purposes and do not process real checks or clear real funds.
+                    This preview does not process real checks or clear real funds.
                   </p>
 
                   <div className="flex items-center gap-3">
@@ -318,7 +318,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                       type="submit"
                       className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold cursor-pointer"
                     >
-                      Review Simulated Deposit
+                      Review Deposit
                     </button>
                   </div>
                 </form>
@@ -326,7 +326,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
 
               {step === 'review' && (
                 <div className="space-y-4 max-w-2xl">
-                  <h3 className="text-base font-bold text-gray-900">Review Simulated Check Deposit</h3>
+                  <h3 className="text-base font-bold text-gray-900">Review Check Deposit</h3>
                   <div className="bg-gray-50 rounded-xl p-4 space-y-2 text-sm border border-gray-200">
                     <div className="flex justify-between">
                       <span className="text-gray-500">Deposit Account</span>
@@ -354,7 +354,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                       disabled={loading}
                       className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold cursor-pointer"
                     >
-                      {loading ? 'Submitting Deposit...' : 'Confirm Simulated Deposit'}
+                      {loading ? 'Submitting Deposit...' : 'Confirm Deposit Request'}
                     </button>
                     <button
                       type="button"
@@ -372,7 +372,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                   <div className="flex items-center gap-3">
                     <CheckCircle2 className="w-10 h-10 text-emerald-600 shrink-0" />
                     <div>
-                      <h3 className="text-base font-bold text-gray-900">Simulated Check Deposit Accepted</h3>
+                      <h3 className="text-base font-bold text-gray-900">Deposit Request Recorded</h3>
                       <p className="text-xs text-gray-500">
                         Reference: <span className="font-mono font-semibold text-gray-800">{confirmed.referenceCode}</span>
                       </p>
@@ -380,7 +380,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                   </div>
                   <div className="bg-gray-50 rounded-xl p-4 text-xs space-y-1.5 border border-gray-200">
                     <p><span className="text-gray-500">Account:</span> <strong>{confirmed.accountName}</strong></p>
-                    <p><span className="text-gray-500">Amount Credited (Simulated):</span> <strong className="tabular-nums">{formatCurrency(confirmed.amount)}</strong></p>
+                    <p><span className="text-gray-500">Amount Recorded:</span> <strong className="tabular-nums">{formatCurrency(confirmed.amount)}</strong></p>
                     <p><span className="text-gray-500">Check #:</span> <strong>{confirmed.checkNumber}</strong></p>
                   </div>
                   <button
@@ -394,7 +394,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                     }}
                     className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold cursor-pointer"
                   >
-                    Deposit Another Simulated Check
+                    Submit Another Deposit Request
                   </button>
                 </div>
               )}
@@ -429,7 +429,7 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                 </div>
               ))}
               {history.length === 0 && (
-                <p className="p-8 text-xs text-gray-500 text-center">No simulated check deposits submitted yet.</p>
+                <p className="p-8 text-xs text-gray-500 text-center">No deposit requests submitted yet.</p>
               )}
             </div>
           )}
