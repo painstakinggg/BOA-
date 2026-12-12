@@ -310,7 +310,7 @@ export const AccountDetailsPage: React.FC<AccountDetailsPageProps> = ({
                 <p className="font-semibold text-gray-800">Description</p>
                 <p className="mt-0.5">{selectedTx.description}</p>
                 <p className="mt-2 text-[#9E1B32] font-medium">
-                  This record is part of the Meridian Crest Bank simulated demonstration environment.
+                  This record is part of an unofficial banking concept and is not affiliated with or endorsed by Bank of America. Account activity is simulated.
                 </p>
               </div>
             </div>
