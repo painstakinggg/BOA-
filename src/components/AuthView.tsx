@@ -42,7 +42,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
   useEffect(() => {
     if (portal === 'admin') {
       apiFetch<{ configured: boolean }>('/auth/admin-status')
-        .then((res) => setAdminConfigured(res.configured))
+        .then(() => setAdminConfigured(true))
         .catch(() => setAdminConfigured(true));
     }
   }, [portal]);
