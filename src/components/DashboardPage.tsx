@@ -62,7 +62,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onViewAccount, onN
           <p className="text-2xl font-bold text-black tabular-nums mt-1">
             {formatCurrency(summary.totalAvailableBalances)}
           </p>
-          <p className="text-[11px] text-gray-500 mt-1">Checking + Savings (Simulated)</p>
+          <p className="text-[11px] text-gray-500 mt-1">Checking + Savings</p>
         </div>
 
         <div className="bg-white rounded-xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.05)] border-t-[3px] border-[#0167C2]">
@@ -102,7 +102,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onViewAccount, onN
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-gray-900">Financial Activity Overview</h3>
-              <p className="text-xs text-gray-500">Simulated income vs. spending trend across recorded periods</p>
+              <p className="text-xs text-gray-500">Income vs. spending trend across recorded periods</p>
             </div>
             <div className="flex items-center gap-4 text-xs">
               <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
@@ -141,10 +141,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onViewAccount, onN
               </div>
               <div className="flex items-center justify-center gap-6 mt-3 text-xs text-gray-600">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-xs bg-[#0167C2]" /> Simulated Income &amp; Deposits
+                  <span className="w-3 h-3 rounded-xs bg-[#0167C2]" /> Income &amp; Deposits
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-xs bg-[#9E1B32]" /> Simulated Spending &amp; Bills
+                  <span className="w-3 h-3 rounded-xs bg-[#9E1B32]" /> Spending &amp; Bills
                 </span>
               </div>
             </div>
