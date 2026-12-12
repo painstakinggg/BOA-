@@ -231,11 +231,8 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
             </div>
           </section>
 
-          <div className="bg-white rounded-xl border border-gray-200 px-4 py-3 text-[11px] text-gray-600 flex items-start gap-2.5">
-            <ShieldAlert className="w-4 h-4 text-[#9E1B32] shrink-0 mt-0.5" />
-            <span>
-              This account information is illustrative and is not connected to real bank accounts or payment networks.
-            </span>
+          <div className="px-0 py-2 text-[11px] text-gray-600">
+            This account information is illustrative and is not connected to real bank accounts or payment networks.
           </div>
         </div>
       </div>
