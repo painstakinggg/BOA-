@@ -102,3 +102,17 @@ The biller and notification queries are scoped to the authenticated customer. Bi
 The current migrated surface includes health, authentication handlers, account listing/detail, transaction history, dashboard, recipients, billers, bill payments, and notifications. The full original API route set is not yet migrated; account opening, transfers, check deposits, products/cart/applications, rewards, statements, profile/settings, and administrator console routes remain outstanding, along with final route inventory reconciliation.
 
 No build, typecheck, D1 migration execution, or automated tests have been run. No Cloudflare project/database/secrets have been provisioned and no deployment has been made. `main` remains untouched.
+
+
+## Product and cart migration update
+
+The preparation branch now also contains:
+
+- Public product catalog: `GET /api/products`.
+- Customer cart: `GET/POST /api/cart`, `PUT/DELETE /api/cart/:id`.
+- Cart checkout: `POST /api/cart/checkout`, creating simulated product applications, clearing the customer's cart, and adding a notification.
+- Individual product application: `POST /api/products/:id/apply`.
+
+Cart reads and mutations are scoped to the authenticated customer. Product catalog reads remain public, matching the original Express route. Checkout groups application inserts and cart/notification writes into a D1 batch; audit logging is performed after the batch. These routes still require typechecking and integration tests, including D1 batch behavior and error handling.
+
+Remaining route groups include transfers, check deposits, rewards/redemption, statements, profile/settings, account opening, registration, and administrator console operations. The password-hash compatibility issue and full D1 schema/runtime verification remain deployment blockers.
