@@ -124,7 +124,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     const localPart = email.split("@")[0].replace(/[^a-z0-9._-]/g, "") || "customer";
     let username = "";
     for (let attempt = 0; attempt < 8; attempt++) {
-      const random = crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000;
+      const random = crypto.getRandomValues(new Uint32Array(1))[0] % 900 + 100;
       const candidate = `${localPart}.${random}`;
       const collision = await first<{ id: number }>(
         env.DB, "SELECT id FROM users WHERE username = ?", [candidate],
