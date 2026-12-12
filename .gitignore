@@ -12,3 +12,7 @@ data/*.sqlite
 data/*.sqlite-*
 data/*.db
 data/*.db-*
+
+# Local Wrangler bindings and secrets
+.dev.vars
+.dev.vars.*
