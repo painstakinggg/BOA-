@@ -1,3 +1,21 @@
+export interface D1Result<T = unknown> {
+  success: boolean;
+  results?: T[];
+  meta?: Record<string, unknown>;
+}
+
+export interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  first<T = unknown>(columnName?: string): Promise<T | null>;
+  all<T = unknown>(): Promise<D1Result<T>>;
+  run(): Promise<D1Result>;
+}
+
+export interface D1Database {
+  prepare(query: string): D1PreparedStatement;
+  batch<T = unknown>(statements: D1PreparedStatement[]): Promise<D1Result<T>[]>;
+}
+
 export interface Env {
   DB: D1Database;
   ADMIN_DEMO_PASSCODE?: string;
@@ -59,7 +77,7 @@ export async function readJson<T = Record<string, unknown>>(
   request: Request,
 ): Promise<T> {
   try {
-    return await request.json<T>();
+    return await request.json() as T;
   } catch {
     throw new Error("Invalid JSON request body.");
   }
