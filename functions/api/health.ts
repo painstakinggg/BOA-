@@ -1,4 +1,4 @@
 import { json } from "../_shared/d1";
 
-export const onRequestGet: PagesFunction = async () =>
+export const onRequestGet = async (): Promise<Response> =>
   json({ status: "ok", simulated: true });
