@@ -116,9 +116,6 @@ export const BankingShell: React.FC<BankingShellProps> = ({
                   <span className="block text-sm font-bold text-gray-900 leading-none">
                     Bank of America
                   </span>
-                  <span className="block text-[11px] text-gray-500 mt-0.5 leading-none">
-                    Unofficial concept
-                  </span>
                 </span>
               </button>
             </div>
@@ -256,9 +253,6 @@ export const BankingShell: React.FC<BankingShellProps> = ({
                 );
               })}
             </nav>
-            <div className="px-4 py-3 bg-gray-50 border-t border-gray-100 text-[11px] text-gray-500">
-              Simulated Demo Environment · Not a Real Bank
-            </div>
           </div>
         </aside>
 
@@ -340,6 +334,9 @@ export const BankingShell: React.FC<BankingShellProps> = ({
           </button>
         </div>
       </nav>
+      <footer className="w-full border-t border-gray-100 bg-white px-4 py-3 text-center text-[11px] leading-relaxed text-gray-500">
+        This website is an unofficial concept and is not affiliated with or endorsed by Bank of America. Account activity and transactions shown here are not connected to real banking networks.
+      </footer>
     </div>
   );
 };
