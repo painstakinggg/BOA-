@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local SQLite databases and sidecar files (never commit application data)
+data/*.sqlite
+data/*.sqlite-*
+data/*.db
+data/*.db-*
