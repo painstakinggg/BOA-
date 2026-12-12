@@ -116,3 +116,19 @@ The preparation branch now also contains:
 Cart reads and mutations are scoped to the authenticated customer. Product catalog reads remain public, matching the original Express route. Checkout groups application inserts and cart/notification writes into a D1 batch; audit logging is performed after the batch. These routes still require typechecking and integration tests, including D1 batch behavior and error handling.
 
 Remaining route groups include transfers, check deposits, rewards/redemption, statements, profile/settings, account opening, registration, and administrator console operations. The password-hash compatibility issue and full D1 schema/runtime verification remain deployment blockers.
+
+
+## Customer API migration update
+
+The following additional endpoints have been added to the preparation branch:
+
+- Transfers: `GET/POST /api/transfers`, including internal simulated transfers and simulated Zelle® transfers.
+- Check deposits: `GET/POST /api/check-deposits`, including image data validation and simulated posting.
+- Rewards: `GET /api/rewards` and `POST /api/rewards/redeem`.
+- Statements: `GET /api/statements`.
+- Profile: `PUT /api/profile` and `PUT /api/profile/settings`.
+- Account opening: `POST /api/accounts/open`.
+
+The new transfer and deposit handlers use D1 batches and guarded balance updates. These financial mutations remain unverified and require D1 integration tests, especially confirmation of batch statement ordering/metadata and conditional-write behavior. Check image payload size and storage impact also require review. Account opening writes the account, application, and notification through D1, then records an opening transaction when an initial deposit is present.
+
+No build, typecheck, migration execution, or automated route tests have been run. Do not treat the endpoints as production-ready. Registration and administrator console routes remain outstanding, as do the known legacy password-hash, schema compatibility, data review, and runtime validation blockers.
