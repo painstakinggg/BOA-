@@ -41,7 +41,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
         body: JSON.stringify({ productId: product.id }),
       });
       onCartUpdated();
-      setToastMsg(`Added "${product.name}" to your demonstration product cart.`);
+      setToastMsg(`Added "${product.name}" to your product cart.`);
       setTimeout(() => setToastMsg(null), 3500);
     } catch {
       // handled
@@ -90,7 +90,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
 
         <div className="bg-white rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] overflow-hidden">
           <div className="bg-gradient-to-r from-[#8F1629] to-[#9E1B32] px-6 py-4 text-white">
-            <p className="text-xs text-white/85">{applyingProduct.category} · Simulated Application</p>
+            <p className="text-xs text-white/85">{applyingProduct.category} · Application</p>
             <h2 className="text-lg font-bold mt-0.5">{applyingProduct.name}</h2>
           </div>
 
@@ -99,13 +99,13 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
               <div className="text-center py-4 space-y-4">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">Simulated Application Submitted</h3>
+                  <h3 className="text-lg font-bold text-gray-900">Application Submitted</h3>
                   <p className="text-xs text-gray-500 mt-1">
                     Reference: <span className="font-mono font-bold text-gray-900">{appSuccessRef}</span>
                   </p>
                 </div>
                 <p className="text-xs text-gray-600">
-                  Your demonstration application for {applyingProduct.name} has been saved.
+                  Your application for {applyingProduct.name} has been saved.
                 </p>
                 <button
                   type="button"
@@ -135,7 +135,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
                 </div>
                 <div>
                   <label htmlFor="prod-dep" className="block text-xs font-bold text-gray-700 mb-1">
-                    Estimated Simulated Funding Amount (USD)
+                    Estimated Funding Amount (USD)
                   </label>
                   <input
                     id="prod-dep"
@@ -156,7 +156,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
                     type="submit"
                     className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold cursor-pointer"
                   >
-                    Submit Simulated Application
+                    Submit Application
                   </button>
                   <button
                     type="button"
@@ -237,7 +237,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
                 }}
                 className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold cursor-pointer"
               >
-                Apply Now (Simulated)
+                Apply Now
               </button>
               <button
                 type="button"
