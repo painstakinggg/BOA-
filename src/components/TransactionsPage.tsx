@@ -48,7 +48,7 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ accounts }) 
           <History className="w-5 h-5" />
           <div>
             <h2 className="text-lg font-bold">Complete Transaction History</h2>
-            <p className="text-xs text-white/85">Search and filter all simulated account activity</p>
+            <p className="text-xs text-white/85">Search and filter account activity</p>
           </div>
         </div>
 
@@ -106,7 +106,7 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ accounts }) 
           {loading ? (
             <p className="p-8 text-center text-sm text-gray-500">Loading transactions...</p>
           ) : transactions.length === 0 ? (
-            <p className="p-8 text-center text-sm text-gray-500">No simulated transactions match your search.</p>
+            <p className="p-8 text-center text-sm text-gray-500">No transactions match your search.</p>
           ) : (
             transactions.map((tx) => (
               <button
@@ -125,7 +125,7 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ accounts }) 
                   <p className={`text-sm font-bold tabular-nums ${tx.direction === 'credit' ? 'text-emerald-700' : 'text-gray-900'}`}>
                     {tx.direction === 'credit' ? '+' : '-'}{formatCurrency(tx.amount)}
                   </p>
-                  <p className="text-[11px] text-gray-400 tabular-nums">{tx.status} · Simulated</p>
+                  <p className="text-[11px] text-gray-400 tabular-nums">{tx.status}</p>
                 </div>
               </button>
             ))
@@ -137,7 +137,7 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ accounts }) 
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true">
           <div className="bg-white rounded-xl max-w-md w-full shadow-2xl overflow-hidden">
             <div className="bg-[#9E1B32] px-5 py-4 text-white flex items-center justify-between">
-              <h3 className="text-sm font-bold">Simulated Transaction Receipt</h3>
+              <h3 className="text-sm font-bold">Transaction Receipt</h3>
               <button type="button" onClick={() => setSelectedTx(null)} className="p-1 hover:bg-white/15 rounded-full cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
