@@ -171,3 +171,11 @@ The prep branch now has Pages Function files for the original customer and admin
 - Review SQLite data and Git history before any database import; do not import the tracked WAL.
 - `better-sqlite3` must remain isolated from the Cloudflare runtime build.
 - No Cloudflare Pages project, D1 database, secrets, or deployment have been provisioned. `main` remains untouched.
+
+## Fresh D1 reference-data migration
+
+A second migration, `migrations/0002_seed_reference_data.sql`, now seeds the customer/admin roles, six catalog products, the standard demo customer and administrator profiles, and the demo customer's complete sample portfolio (accounts, transactions, recipients, billers, bill payments, notifications, cart, rewards, reward events, and statements). This addresses the fact that the original SQLite startup routine seeded reference and demo data outside the table-creation schema.
+
+The new seed migration has not yet been applied to D1 or validated by SQLite/D1 execution. The original secondary sample customer (`alex.rivera@meridiancrest.demo`) is not included in this first D1 seed migration and should be assessed during the remaining seed-data parity review.
+
+Customer registration and the seed-data migration are committed on `cloudflare-pages-functions-prep`. This is implementation progress only; all previously listed build, typecheck, D1 compatibility, integration, security, and legacy-password blockers remain.
