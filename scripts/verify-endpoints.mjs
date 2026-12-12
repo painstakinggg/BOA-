@@ -231,8 +231,47 @@ try {
   const revokedSession = await request("/api/auth/me", { token: registeredToken });
   assert.equal(revokedSession.status, 401, "logout must revoke the session");
 
+  const adminStatus = await request("/api/auth/admin-status");
+  assert.equal(adminStatus.status, 200);
+  assert.equal(adminStatus.data.configured, false, "fresh local database should have an unclaimed administrator");
+  const adminClaim = await request("/api/auth/admin-claim", {
+    method: "POST", body: { password: "CI-Admin-Secret-2026!" },
+  });
+  assert.equal(adminClaim.status, 201, "initial administrator claim should succeed");
+  const adminToken = adminClaim.data.token;
+  const adminLogin = await request("/api/auth/admin-login", {
+    method: "POST", body: { email: "admin@meridiancrest.demo", password: "CI-Admin-Secret-2026!" },
+  });
+  assert.equal(adminLogin.status, 200);
+  const repeatedClaim = await request("/api/auth/admin-claim", {
+    method: "POST", body: { password: "Another-Admin-Secret-2026!" },
+  });
+  assert.equal(repeatedClaim.status, 403, "administrator claim must be one-time only");
+
+  const balanceBeforeAdmin = await request("/api/accounts", { token });
+  const beforeAdminAmount = Number(balanceBeforeAdmin.data.accounts.find((account) => account.id === source.id).availableBalance);
+  const adminCredit = await request(`/api/admin/accounts/${source.id}`, {
+    method: "POST", token: adminToken,
+    body: { adjustmentType: "credit", amount: 5, reason: "CI admin credit verification" },
+  });
+  assert.equal(adminCredit.status, 200, "administrator credit adjustment should succeed");
+  const afterCredit = await request("/api/accounts", { token });
+  assert.equal(Number(afterCredit.data.accounts.find((account) => account.id === source.id).availableBalance), beforeAdminAmount + 5);
+  const adminDebit = await request(`/api/admin/accounts/${source.id}`, {
+    method: "POST", token: adminToken,
+    body: { adjustmentType: "debit", amount: 2, reason: "CI admin debit verification" },
+  });
+  assert.equal(adminDebit.status, 200, "administrator debit adjustment should succeed with available funds");
+  const rejectedAdminDebit = await request(`/api/admin/accounts/${source.id}`, {
+    method: "POST", token: adminToken,
+    body: { adjustmentType: "debit", amount: 500000, reason: "CI insufficient balance verification" },
+  });
+  assert.equal(rejectedAdminDebit.status, 400, "administrator debit must not overdraw a deposit account");
+  const customerAdminAccess = await request("/api/admin/overview", { token });
+  assert.equal(customerAdminAccess.status, 403, "customer session must remain blocked from admin endpoints");
+
   console.log("Pages Functions endpoint integration checks passed.");
-  console.log("Validated authentication, role isolation, account ownership, transfer balance conservation, scheduled bill-pay cancellation, account opening, and cart checkout.");
+  console.log("Validated authentication, role isolation, account ownership, transfer balance conservation, scheduled bill-pay cancellation, account opening, admin authentication and adjustments, and cart checkout.");
 } finally {
   child.kill("SIGTERM");
 }
