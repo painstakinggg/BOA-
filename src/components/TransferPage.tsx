@@ -498,7 +498,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                       type="email"
                       value={newRecEmail}
                       onChange={(e) => setNewRecEmail(e.target.value)}
-                      placeholder="jordan@example.demo"
+                      placeholder="jordan@example.com"
                       className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg"
                     />
                   </div>
