@@ -20,20 +20,19 @@ export async function onRequestPost({request,env}:Context):Promise<Response>{
  const acc=await env.DB.prepare("SELECT * FROM accounts WHERE id=? AND user_id=?").bind(accountId,s.user.id).first<AccountRow>();
  if(!acc||acc.status!=="Active")return errorJson("Selected deposit account not found.",400);
  if(acc.account_type==="Credit Card")return errorJson("Checks can only be deposited into Checking or Savings accounts.",400);
- const now=new Date().toISOString(),ref=generateRefCode("CHK"),number=checkNumber||String(Math.floor(1000+Math.random()*8999));
- const avail=Math.round((Number(acc.available_balance)+amount)*100)/100,curr=Math.round((Number(acc.current_balance)+amount)*100)/100;
- const statements=[
-  env.DB.prepare("UPDATE accounts SET available_balance=?,current_balance=? WHERE id=? AND user_id=? AND status='Active' AND account_type<>'Credit Card'").bind(avail,curr,acc.id,s.user.id),
+ const now=new Date().toISOString(),ref=generateRefCode("CHK"),number=checkNumber||String(crypto.getRandomValues(new Uint32Array(1))[0]%9000+1000);
+ const results=await batch(env.DB,[
+  env.DB.prepare("UPDATE accounts SET available_balance=ROUND(available_balance+?,2),current_balance=ROUND(current_balance+?,2) WHERE id=? AND user_id=? AND status='Active' AND account_type<>'Credit Card'").bind(amount,amount,acc.id,s.user.id),
   env.DB.prepare(`INSERT INTO transactions(account_id,user_id,tx_type,category,merchant_or_title,description,amount,direction,status,balance_after,reference_code,is_simulated,occurred_at)
-  SELECT ?,?,'Check Deposit','Deposit',?,'Simulated mobile check deposit',?,'credit','Completed',?,?,1,? WHERE changes()=1`).bind(acc.id,s.user.id,`Mobile Check Deposit #${number}`,amount,avail,ref,now),
+   SELECT id,user_id,'Check Deposit','Deposit',?,'Simulated mobile check deposit',?,'credit','Completed',available_balance,?,1,? FROM accounts WHERE id=? AND user_id=? AND changes()=1`).bind(`Mobile Check Deposit #${number}`,amount,ref,now,acc.id,s.user.id),
   env.DB.prepare(`INSERT INTO check_deposits(user_id,account_id,amount,check_number,front_image_data,back_image_data,status,reference_code,created_at)
-  SELECT ?,?,?,?,?,?,'Completed (Simulated)',?,? WHERE changes()=1`).bind(s.user.id,acc.id,amount,number,b.frontImageData,b.backImageData,ref,now),
+   SELECT ?,?,?,?,?,?,'Completed (Simulated)',?,? WHERE changes()=1`).bind(s.user.id,acc.id,amount,number,b.frontImageData,b.backImageData,ref,now),
   env.DB.prepare(`INSERT INTO notifications(user_id,category,title,message,is_read,created_at)
-  SELECT ?,'Deposit','Simulated Check Deposit Processed',?,0,? WHERE changes()=1`).bind(s.user.id,`Your simulated mobile check deposit (#${number}) of $${amount.toFixed(2)} to ${acc.nickname} is complete.`,now)
- ];
- const results=await batch(env.DB,statements);
- if(Number(results[0]?.meta?.changes??0)===0)return errorJson("Unable to process simulated check deposit. Please retry.",400);
+   SELECT ?,'Deposit','Simulated Check Deposit Processed',?,0,? WHERE changes()=1`).bind(s.user.id,`Your simulated mobile check deposit (#${number}) of $${amount.toFixed(2)} to ${acc.nickname} is complete.`,now)
+ ]);
+ if(Number(results[0]?.meta?.changes??0)!==1)return errorJson("Unable to process simulated check deposit. Please retry.",400);
  const id=Number(results[2]?.meta?.last_row_id??0);
+ if(!id)return errorJson("Unable to record simulated check deposit.",500);
  await writeAuditLog(env,s.user.id,s.user.email,"customer","CHECK_DEPOSIT","check_deposit",String(id),`Simulated check deposit $${amount.toFixed(2)} into ${acc.nickname}`);
  return Response.json({deposit:{id,accountName:acc.nickname,amount,checkNumber:number,referenceCode:ref,status:"Completed (Simulated)",createdAt:now}},{status:201,headers:{"Cache-Control":"no-store"}});
 }
