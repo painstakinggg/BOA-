@@ -233,9 +233,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
               <h1 className="text-base sm:text-lg font-bold text-gray-900 leading-tight whitespace-nowrap">
                 Bank of America
               </h1>
-              <p className="text-[11px] text-gray-500 leading-tight">
-                Unofficial Banking Concept
-              </p>
             </div>
           </div>
 
