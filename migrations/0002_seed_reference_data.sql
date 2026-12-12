@@ -118,3 +118,27 @@ VALUES
   (1, 3, 'November 2026', '2026-11-30', 10120, 10365.30, 5500, 5254.70),
   (1, 2, 'November 2026', '2026-11-30', 224418.26, 226694.38, 2276.12, 0),
   (1, 1, 'November 2026', '2026-11-30', 1840.10, 2366.20, 950, 1476.10);
+
+-- Preserve the second seeded customer used by the original demonstration admin directory.
+INSERT INTO users
+  (id, email, username, full_name, greeting_name, phone, address_line, city, state, postal_code,
+   password_hash, role_id, membership_tier, created_at, updated_at)
+VALUES
+  (3, 'alex.rivera@meridiancrest.demo', 'alex.rivera', 'Alex Rivera', 'Alex',
+   '(555) 819-4421', '780 Pine Avenue, Apt 4B', 'Seattle', 'WA', '98101',
+   NULL, 1, 'Preferred Rewards Gold', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');
+
+INSERT INTO accounts
+  (id, user_id, institution_name, account_type, nickname, masked_number, available_balance, current_balance, credit_limit, apy_or_apr, status, created_at)
+VALUES
+  (4, 3, 'Meridian Crest Bank', 'Checking', 'Alex Everyday Checking - 9104', '•••• 9104', 8420.15, 8420.15, NULL, '0.45% APY', 'Active', '2026-12-01T00:00:00.000Z'),
+  (5, 3, 'Meridian Crest Bank', 'Savings', 'Alex Reserve Savings - 5519', '•••• 5519', 41250.00, 41250.00, NULL, '4.15% APY', 'Active', '2026-12-01T00:00:00.000Z');
+
+INSERT INTO rewards (user_id, points_balance, tier, next_tier, points_to_next_tier)
+VALUES (3, 18400, 'Preferred Rewards Gold', 'Preferred Rewards Platinum', 6600);
+
+INSERT INTO transactions
+  (account_id, user_id, tx_type, category, merchant_or_title, description, amount, direction, status, balance_after, reference_code, is_simulated, occurred_at)
+VALUES
+  (4, 3, 'Direct Deposit', 'Income', 'Northstar Systems Payroll', 'Simulated bi-weekly payroll deposit', 3250.00, 'credit', 'Completed', 8420.15, 'TX-SEED-ALEX-01', 1, '2026-12-10T09:00:00.000Z'),
+  (5, 3, 'Interest Credit', 'Interest', 'Monthly Savings Yield', 'Simulated monthly APY credit', 142.30, 'credit', 'Completed', 41250.00, 'TX-SEED-ALEX-02', 1, '2026-12-01T08:00:00.000Z');
