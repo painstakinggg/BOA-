@@ -1,4 +1,5 @@
-import { errorJson, first, json, readJson, run, type Env } from "../../_shared/d1";\nimport { seedCustomerPortfolio } from "../../_shared/seed-customer";
+import { errorJson, first, json, readJson, run, type Env } from "../../_shared/d1";
+import { seedCustomerPortfolio } from "../../_shared/seed-customer";
 import {
   createSession,
   formatUserRow,
@@ -101,7 +102,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     if (fullName.length < 2 || fullName.length > 80) {
       return errorJson("Full name must be between 2 and 80 characters.", 400);
     }
-    if (!/^[^\s@]+@[^\\s@]+\.[^\\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return errorJson("Please provide a valid demonstration email address.", 400);
     }
     if (password.length < 8) {
@@ -132,7 +133,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     }
     if (!username) return errorJson("Could not create a unique customer username. Please try registering again.", 503);
 
-    const firstName = fullName.split(/\\s+/)[0] || "Customer";
+    const firstName = fullName.split(/\s+/)[0] || "Customer";
     const now = new Date().toISOString();
     const passwordHash = await hashPassword(password);
     const created = await first<{ id: number }>(
@@ -274,7 +275,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     const identifier = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const code = typeof body.code === "string" ? body.code.trim() : "";
     const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
-    if (!identifier || !/^\\d{6}$/.test(code) || newPassword.length < 8) {
+    if (!identifier || /^\d{6}$/.test(code) === false || newPassword.length < 8) {
       return errorJson("Valid email, 6-digit code, and new password (min 8 chars) are required.", 400);
     }
 
