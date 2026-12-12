@@ -188,6 +188,49 @@ try {
   });
   assert.equal(invalidCheck.status, 400);
 
+  const registration = await request("/api/auth/register", {
+    method: "POST",
+    body: { fullName: "CI Test Customer", email: "ci.customer@example.demo", password: "Initial-Test-Pass-2026!" },
+  });
+  assert.equal(registration.status, 201, "customer registration should create a profile and session");
+  const registeredToken = registration.data.token;
+  const registeredMe = await request("/api/auth/me", { token: registeredToken });
+  assert.equal(registeredMe.status, 200);
+  assert.equal(registeredMe.data.user.email, "ci.customer@example.demo");
+  const duplicateRegistration = await request("/api/auth/register", {
+    method: "POST",
+    body: { fullName: "CI Test Customer", email: "CI.CUSTOMER@example.demo", password: "Initial-Test-Pass-2026!" },
+  });
+  assert.equal(duplicateRegistration.status, 409);
+
+  const resetRequested = await request("/api/auth/request-reset", {
+    method: "POST", body: { email: "ci.customer@example.demo" },
+  });
+  assert.equal(resetRequested.status, 200);
+  assert.match(resetRequested.data.demoInboxCode, /^\\d{6}$/);
+  const reset = await request("/api/auth/reset-password", {
+    method: "POST",
+    body: { email: "ci.customer@example.demo", code: resetRequested.data.demoInboxCode, newPassword: "Updated-Test-Pass-2026!" },
+  });
+  assert.equal(reset.status, 200);
+  const replayReset = await request("/api/auth/reset-password", {
+    method: "POST",
+    body: { email: "ci.customer@example.demo", code: resetRequested.data.demoInboxCode, newPassword: "Another-Test-Pass-2026!" },
+  });
+  assert.equal(replayReset.status, 400, "reset code must not be reusable");
+  const oldPassword = await request("/api/auth/login", {
+    method: "POST", body: { email: "ci.customer@example.demo", password: "Initial-Test-Pass-2026!" },
+  });
+  assert.equal(oldPassword.status, 401);
+  const newPassword = await request("/api/auth/login", {
+    method: "POST", body: { email: "ci.customer@example.demo", password: "Updated-Test-Pass-2026!" },
+  });
+  assert.equal(newPassword.status, 200);
+  const logout = await request("/api/auth/logout", { method: "POST", token: registeredToken, body: {} });
+  assert.equal(logout.status, 200);
+  const revokedSession = await request("/api/auth/me", { token: registeredToken });
+  assert.equal(revokedSession.status, 401, "logout must revoke the session");
+
   console.log("Pages Functions endpoint integration checks passed.");
   console.log("Validated authentication, role isolation, account ownership, transfer balance conservation, scheduled bill-pay cancellation, account opening, and cart checkout.");
 } finally {
