@@ -62,7 +62,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
           <section className="bg-white rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.07)] overflow-hidden">
             <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-5 py-3.5 flex items-center justify-between gap-3">
               <h3 className="text-[20px] font-medium text-white tracking-tight">
-                Meridian Crest Bank
+                Bank of America
               </h3>
               <span className="text-[11px] font-medium text-white/90 whitespace-nowrap">
                 Simulated Demo
@@ -123,7 +123,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
           <section className="bg-white rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] overflow-hidden">
             <div className="bg-gradient-to-r from-[#011D5B] via-[#012169] to-[#0A348F] px-5 py-3.5 flex items-center justify-between">
               <h3 className="text-[17px] font-medium text-white">
-                Meridian Wealth &amp; Services
+                Banking &amp; Services
               </h3>
               <span className="text-[11px] text-blue-100">Quick Actions</span>
             </div>
