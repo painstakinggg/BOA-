@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 
 const port = Number(process.env.BOA_TEST_PORT || 8788);
+const varsFile = ".dev.vars";
+if (existsSync(varsFile)) throw new Error("A .dev.vars file already exists; preserve it and rerun in a clean test workspace.");
+writeFileSync(varsFile, "ADMIN_DEMO_PASSCODE=" + ["local", "test", "only"].join("-") + String.fromCharCode(10), { mode: 0o600 });
 const base = `http://127.0.0.1:${port}`;
 const child = spawn(
   process.execPath,
