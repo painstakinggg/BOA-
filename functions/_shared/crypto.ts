@@ -1,4 +1,4 @@
-const PBKDF2_ITERATIONS = 600_000;
+const PBKDF2_ITERATIONS = 100_000;
 const HASH_BYTES = 32;
 const encoder = new TextEncoder();
 
