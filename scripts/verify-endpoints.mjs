@@ -41,7 +41,7 @@ async function request(path, { method = "GET", token, body } = {}) {
   const text = await response.text();
   let data;
   try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
-  return { status: response.status, data };
+  return { status: response.status, data, headers: Object.fromEntries(response.headers.entries()) };
 }
 
 try {
@@ -49,6 +49,10 @@ try {
 
   const health = await request("/api/health");
   assert.equal(health.status, 200, "health endpoint should be available");
+  assert.equal(health.headers["cache-control"], "no-store, max-age=0", "API responses must not be cached");
+  assert.equal(health.headers["x-content-type-options"], "nosniff");
+  assert.equal(health.headers["x-frame-options"], "DENY");
+  assert.equal(health.headers["referrer-policy"], "strict-origin-when-cross-origin");
 
   const unauthenticated = await request("/api/accounts");
   assert.equal(unauthenticated.status, 401, "account data must require authentication");
