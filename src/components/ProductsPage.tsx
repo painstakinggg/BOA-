@@ -260,7 +260,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
           <div>
             <h2 className="text-lg font-bold text-gray-900">Meridian Crest Banking Products</h2>
             <p className="text-xs text-gray-500">
-              Explore fictional checking, savings, credit cards, CDs, and service bundles
+              Explore checking, savings, credit cards, CDs, and service bundles
             </p>
           </div>
           <button
