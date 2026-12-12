@@ -85,7 +85,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
         }),
       });
       onUserUpdated(res.user);
-      setSuccessMsg('Demonstration profile and contact information saved.');
+      setSuccessMsg('Profile and contact information saved.');
     } catch (err: any) {
       setError(err?.message || 'Unable to save profile.');
     } finally {
