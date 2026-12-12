@@ -6,7 +6,7 @@ const base = `http://127.0.0.1:${port}`;
 const child = spawn(
   process.execPath,
   ["node_modules/wrangler/bin/wrangler.js", "pages", "dev", "dist", "--local", "--ip", "127.0.0.1", "--port", String(port)],
-  { stdio: ["ignore", "pipe", "pipe"], env: process.env },
+  { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ADMIN_DEMO_PASSCODE: process.env.BOA_TEST_ADMIN_PASSCODE || "local-test-only" } },
 );
 let serverOutput = "";
 child.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
@@ -233,20 +233,16 @@ try {
 
   const adminStatus = await request("/api/auth/admin-status");
   assert.equal(adminStatus.status, 200);
-  assert.equal(adminStatus.data.configured, false, "fresh local database should have an unclaimed administrator");
+  assert.equal(adminStatus.data.configured, true, "local Pages Functions must receive the administrator secret");
   const adminClaim = await request("/api/auth/admin-claim", {
-    method: "POST", body: { password: "CI-Admin-Secret-2026!" },
+    method: "POST", body: { password: "untrusted-value" },
   });
-  assert.equal(adminClaim.status, 201, "initial administrator claim should succeed");
-  const adminToken = adminClaim.data.token;
+  assert.equal(adminClaim.status, 403, "public administrator claim must be disabled");
   const adminLogin = await request("/api/auth/admin-login", {
-    method: "POST", body: { email: "admin@meridiancrest.demo", password: "CI-Admin-Secret-2026!" },
+    method: "POST", body: { email: "admin@meridiancrest.demo", password: "local-test-only" },
   });
-  assert.equal(adminLogin.status, 200);
-  const repeatedClaim = await request("/api/auth/admin-claim", {
-    method: "POST", body: { password: "Another-Admin-Secret-2026!" },
-  });
-  assert.equal(repeatedClaim.status, 403, "administrator claim must be one-time only");
+  assert.equal(adminLogin.status, 200, "administrator must authenticate using the server-side secret");
+  const adminToken = adminLogin.data.token;
 
   const balanceBeforeAdmin = await request("/api/accounts", { token });
   const beforeAdminAmount = Number(balanceBeforeAdmin.data.accounts.find((account) => account.id === source.id).availableBalance);
