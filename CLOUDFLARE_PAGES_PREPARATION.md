@@ -60,3 +60,13 @@ The existing password format is Node scrypt (`salt:hexDigest`). The new Workers 
 ## Completion gate
 
 Do not create the Pages project until the API port, D1 adapter, authentication migration, data review, and automated checks are complete and pass on this preparation branch.
+
+
+## Latest migration progress
+
+The preparation branch now also contains:
+
+- `functions/_shared/auth.ts`: asynchronous D1-backed session creation, session validation/expiry cleanup, role checks, audit logging, and user serialization.
+- `functions/api/auth/[action].ts`: Pages Function handlers for customer demo sign-in, customer password login, administrator status/login, logout, and current-user lookup.
+
+The auth migration is intentionally incomplete. Registration, password-reset, initial administrator claim, and the remaining customer/account/transaction/admin APIs are not migrated yet. Password hashes created by the original Express server use scrypt and cannot be verified by the new Workers PBKDF2 helper; existing accounts therefore need an explicit secure migration/reset path before this branch can be considered deployable. Do not provision or deploy until the full route set, schema compatibility, tests, and legacy-account strategy are complete.
