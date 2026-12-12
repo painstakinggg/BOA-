@@ -87,3 +87,18 @@ The password-reset update uses a conditional D1 batch so a reset code can only b
 ## Verification status
 
 These files have been committed, but a connected BOA workspace/build runner has not yet been established. Therefore TypeScript compilation, Pages route resolution, D1 migration execution, and automated route/security tests are still pending. No deployment or Cloudflare resource provisioning is authorized until those checks and the remaining API migration are complete.
+
+
+## Latest route migration update
+
+The following additional Pages Function routes have now been added on `cloudflare-pages-functions-prep`:
+
+- Billers: `GET/POST /api/billers`, `PUT/DELETE /api/billers/:id`.
+- Bill payments: `GET/POST /api/bill-payments` and `POST /api/bill-payments/:id/cancel`.
+- Notifications: `GET /api/notifications`, `POST /api/notifications/:id/read`, `POST /api/notifications/read-all`, and `DELETE /api/notifications/:id`.
+
+The biller and notification queries are scoped to the authenticated customer. Bill payment operations preserve the original simulated-payment behavior and validate ownership of the biller and funding account. These multi-step payment writes still require transaction/concurrency review and automated tests before deployment.
+
+The current migrated surface includes health, authentication handlers, account listing/detail, transaction history, dashboard, recipients, billers, bill payments, and notifications. The full original API route set is not yet migrated; account opening, transfers, check deposits, products/cart/applications, rewards, statements, profile/settings, and administrator console routes remain outstanding, along with final route inventory reconciliation.
+
+No build, typecheck, D1 migration execution, or automated tests have been run. No Cloudflare project/database/secrets have been provisioned and no deployment has been made. `main` remains untouched.
