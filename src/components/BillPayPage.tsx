@@ -72,7 +72,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
     setError(null);
     const num = Number(amount);
     if (!currentBiller) {
-      setError('Please select a demonstration biller.');
+      setError('Please select a biller.');
       return;
     }
     if (!currentAccount) {
@@ -153,7 +153,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
             autoPayEnabled: billerAutoPay,
           }),
         });
-        setInfo(`Added demonstration biller "${billerName.trim()}".`);
+        setInfo(`Added biller "${billerName.trim()}".`);
       }
       setEditingBillerId(null);
       setBillerName('');
@@ -209,13 +209,13 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
       <div className="bg-white rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] overflow-hidden">
         <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold">Bill Pay (Simulated)</h2>
+            <h2 className="text-lg font-bold">Bill Pay</h2>
             <p className="text-xs text-white/85 mt-0.5">
-              Pay demonstration billers, manage payees, and track payment statuses
+              Manage billers, payees, and payment statuses
             </p>
           </div>
           <span className="text-[11px] bg-white/15 px-2.5 py-1 rounded text-white">
-            Simulated Payments Only
+            Preview Payments
           </span>
         </div>
 
@@ -266,7 +266,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <label htmlFor="bp-biller" className="block text-xs font-bold text-gray-700">
-                        Select Demonstration Biller
+                        Select Biller
                       </label>
                       <button
                         type="button"
@@ -356,7 +356,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
                   </div>
 
                   <p className="text-[11px] text-gray-500">
-                    Payments dated today execute immediately against your simulated balance; future dates are saved as Scheduled.
+                    Payments dated today update the account activity shown here; future dates are saved as Scheduled. No payment is sent to a biller.
                   </p>
 
                   <div className="flex items-center gap-3">
@@ -382,7 +382,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
 
               {step === 'review' && (
                 <div className="max-w-lg space-y-4">
-                  <h3 className="text-base font-bold text-gray-900">Review Simulated Bill Payment</h3>
+                  <h3 className="text-base font-bold text-gray-900">Review Bill Payment</h3>
                   <div className="bg-gray-50 rounded-xl p-4 space-y-2.5 text-sm border border-gray-200">
                     <div className="flex justify-between">
                       <span className="text-gray-500">Biller</span>
@@ -427,7 +427,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
                     <CheckCircle2 className="w-10 h-10 text-emerald-600 shrink-0" />
                     <div>
                       <h3 className="text-base font-bold text-gray-900">
-                        Bill Payment {confirmedPayment.status} (Simulated)
+                        Bill Payment {confirmedPayment.status}
                       </h3>
                       <p className="text-xs text-gray-500">
                         Reference: <span className="font-mono font-semibold text-gray-800">{confirmedPayment.referenceCode}</span>
@@ -458,7 +458,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-5">
                 <h3 className="text-sm font-bold text-gray-900 mb-3">
-                  {editingBillerId ? 'Edit Demonstration Biller' : 'Add Demonstration Biller'}
+                  {editingBillerId ? 'Edit Biller' : 'Add Biller'}
                 </h3>
                 <form onSubmit={handleSaveBiller} className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
                   <div>
@@ -523,7 +523,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
                         onChange={(e) => setBillerAutoPay(e.target.checked)}
                         className="rounded border-gray-300"
                       />
-                      Auto-Pay Simulation Enabled
+                      Auto-Pay Preview Enabled
                     </label>
                     <input
                       type="number"
@@ -560,7 +560,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
               </div>
 
               <div className="lg:col-span-7">
-                <h3 className="text-sm font-bold text-gray-900 mb-3">Your Demonstration Billers</h3>
+                <h3 className="text-sm font-bold text-gray-900 mb-3">Your Billers</h3>
                 <div className="divide-y divide-gray-200 border border-gray-200 rounded-xl overflow-hidden">
                   {billers.map((b) => (
                     <div key={b.id} className="p-4 flex items-center justify-between gap-3 bg-white">
