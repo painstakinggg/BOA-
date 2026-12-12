@@ -1,6 +1,7 @@
 name: BOA preview preparation checks
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - cloudflare-pages-functions-prep
