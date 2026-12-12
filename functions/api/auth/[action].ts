@@ -101,7 +101,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     if (fullName.length < 2 || fullName.length > 80) {
       return errorJson("Full name must be between 2 and 80 characters.", 400);
     }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\\s@]+\.[^\\s@]+$/.test(email)) {
       return errorJson("Please provide a valid demonstration email address.", 400);
     }
     if (password.length < 8) {
