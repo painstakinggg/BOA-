@@ -124,7 +124,7 @@ try {
   const paymentListBeforeRejected = await request("/api/bill-payments", { token });
   const rejectedPayment = await request("/api/bill-payments", {
     method: "POST", token,
-    body: { billerId: biller.id, accountId: source.id, amount: 999999, scheduledDate: new Date().toISOString().slice(0, 10), memo: "CI rejected payment" },
+    body: { billerId: biller.id, accountId: source.id, amount: 99999, scheduledDate: new Date().toISOString().slice(0, 10), memo: "CI rejected payment" },
   });
   assert.equal(rejectedPayment.status, 400, "bill payment above the allowed amount should be rejected");
   const paymentListAfterRejected = await request("/api/bill-payments", { token });
