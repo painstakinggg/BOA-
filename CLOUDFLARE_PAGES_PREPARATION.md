@@ -132,3 +132,22 @@ The following additional endpoints have been added to the preparation branch:
 The new transfer and deposit handlers use D1 batches and guarded balance updates. These financial mutations remain unverified and require D1 integration tests, especially confirmation of batch statement ordering/metadata and conditional-write behavior. Check image payload size and storage impact also require review. Account opening writes the account, application, and notification through D1, then records an opening transaction when an initial deposit is present.
 
 No build, typecheck, migration execution, or automated route tests have been run. Do not treat the endpoints as production-ready. Registration and administrator console routes remain outstanding, as do the known legacy password-hash, schema compatibility, data review, and runtime validation blockers.
+
+
+## Administrator API migration update
+
+Administrator-only Pages Functions are now present for:
+
+- `GET /api/admin/overview`
+- `GET /api/admin/customers` (including search)
+- `GET /api/admin/customers/:id`
+- `POST /api/admin/accounts`
+- `PUT /api/admin/accounts/:id/nickname`
+- `POST /api/admin/accounts/:id/adjust-balance`
+- `GET /api/admin/activity`
+- `POST /api/admin/notifications`
+- `GET /api/admin/audit-logs`
+
+Each handler enforces the admin role through the shared session guard. Administrator balance adjustments write the account update, transaction and customer notification through a D1 batch, then record an audit entry. These financial/admin mutations still require integration tests and concurrency review.
+
+Registration (`POST /api/auth/register`) is still not migrated. The existing Express registration also seeds a complete demonstration portfolio; the Pages migration must preserve that behavior rather than silently creating a bare user. The full route inventory and build/test verification remain outstanding.
