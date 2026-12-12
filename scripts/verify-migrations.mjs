@@ -9,7 +9,7 @@ const db = new Database(":memory:");
 db.pragma("foreign_keys = ON");
 
 try {
-  for (const filename of ["0001_initial_schema.sql", "0002_seed_reference_data.sql"]) {
+  for (const filename of ["0001_initial_schema.sql", "0002_seed_reference_data.sql", "0003_auth_security_controls.sql"]) {
     const sql = readFileSync(path.join(root, "migrations", filename), "utf8");
     db.exec(sql);
   }
