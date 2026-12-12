@@ -231,10 +231,10 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
             </div>
             <div>
               <h1 className="text-base sm:text-lg font-bold text-gray-900 leading-tight whitespace-nowrap">
-                Meridian Crest Bank
+                Bank of America
               </h1>
               <p className="text-[11px] text-gray-500 leading-tight">
-                Simulated Online Banking Demonstration
+                Unofficial Banking Concept
               </p>
             </div>
           </div>
@@ -277,7 +277,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
             <ShieldCheck className="w-4 h-4 text-[#0167C2] shrink-0 mt-0.5" />
             <div>
               <span className="font-semibold text-gray-900">Simulated Demonstration Environment:</span>{' '}
-              Meridian Crest Bank is a fictional institution. All balances, transfers, and cards are simulated. Never enter real bank passwords, card numbers, or PINs.
+              Bank of America is a fictional institution. All balances, transfers, and cards are simulated. Never enter real bank passwords, card numbers, or PINs.
             </div>
           </div>
 
@@ -722,7 +722,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
       </main>
 
       <footer className="py-4 px-4 text-center text-xs text-gray-500 border-t border-gray-200 bg-white">
-        Meridian Crest Bank · Fictional Simulated Banking Demonstration · Not a Real Financial Institution
+        Bank of America · Unofficial Banking Concept · Not a Real Financial Institution
       </footer>
     </div>
   );
