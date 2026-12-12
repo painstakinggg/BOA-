@@ -21,7 +21,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
   const [showPassword, setShowPassword] = useState(false);
 
   // Password reset demo states
-  const [resetEmail, setResetEmail] = useState('customer@meridiancrest.demo');
+  const [resetEmail, setResetEmail] = useState('customer@example.com');
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -30,7 +30,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
 
   // Admin states
   const [adminConfigured, setAdminConfigured] = useState<boolean | null>(null);
-  const [adminEmail, setAdminEmail] = useState('admin@meridiancrest.demo');
+  const [adminEmail, setAdminEmail] = useState('admin@example.com');
   const [adminPassword, setAdminPassword] = useState('');
   const [adminConfirmPassword, setAdminConfirmPassword] = useState('');
   const [showAdminPassword, setShowAdminPassword] = useState(false);
@@ -58,7 +58,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
       setAuthToken(res.token);
       onAuthenticated(res.user);
     } catch (err: any) {
-      setError(err?.message || 'Unable to launch demo customer session.');
+      setError(err?.message || 'Unable to open customer session.');
     } finally {
       setLoading(false);
     }
@@ -71,7 +71,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
 
     if (customerMode === 'login') {
       if (!email.trim() || !password) {
-        setError('Please enter your demonstration email/username and password.');
+        setError('Please enter your email/username and password.');
         return;
       }
       setLoading(true);
@@ -89,11 +89,11 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
       }
     } else if (customerMode === 'register') {
       if (fullName.trim().length < 2) {
-        setError('Please enter your full demonstration name.');
+        setError('Please enter your full name.');
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-        setError('Please enter a valid demonstration email address.');
+        setError('Please enter a valid email address.');
         return;
       }
       if (password.length < 8) {
@@ -121,7 +121,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
     setError(null);
     setSuccessMsg(null);
     if (!resetEmail.trim()) {
-      setError('Enter your demonstration email or username.');
+      setError('Enter your email or username.');
       return;
     }
     setLoading(true);
@@ -133,7 +133,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
       setDemoInboxCode(res.demoInboxCode);
       setResetEmail(res.email);
       setResetStep('verify');
-      setSuccessMsg(`Simulated reset code generated for ${res.email}.`);
+      setSuccessMsg(`Reset code generated for ${res.email}.`);
     } catch (err: any) {
       setError(err?.message || 'Unable to generate reset code.');
     } finally {
@@ -146,7 +146,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
     setError(null);
     setSuccessMsg(null);
     if (!resetCode.trim() || newPassword.length < 8) {
-      setError('Enter the 6-digit simulated code and a new password (min 8 characters).');
+      setError('Enter the 6-digit code and a new password (min 8 characters).');
       return;
     }
     setLoading(true);
@@ -277,11 +277,11 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
               <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-6 py-4 text-white">
                 <h2 className="text-lg font-bold">
                   {customerMode === 'login' && 'Customer Online Banking Sign In'}
-                  {customerMode === 'register' && 'Create Demonstration Profile'}
-                  {customerMode === 'reset' && 'Reset Demonstration Password'}
+                  {customerMode === 'register' && 'Create Profile'}
+                  {customerMode === 'reset' && 'Reset Password'}
                 </h2>
                 <p className="text-xs text-white/85 mt-0.5">
-                  Access simulated checking, savings, credit card, transfers &amp; bill pay
+                  Access checking, savings, credit card, transfers &amp; bill pay
                 </p>
               </div>
 
@@ -305,9 +305,9 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                     <div className="bg-[#EFF4FA] border border-[#D4E3F5] rounded-lg p-3.5 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <p className="text-xs font-bold text-[#004A8F]">Instant Demonstration Access</p>
+                          <p className="text-xs font-bold text-[#004A8F]">Customer Access</p>
                           <p className="text-[11px] text-gray-600 mt-0.5">
-                            Explore pre-loaded Credit Card, Savings, and Checking accounts as Demo Customer.
+                            Explore the available Credit Card, Savings, and Checking accounts.
                           </p>
                         </div>
                       </div>
@@ -318,14 +318,14 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                         className="w-full py-2.5 px-4 bg-[#0167C2] hover:bg-[#00529B] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <UserCheck className="w-4 h-4" />
-                        {loading ? 'Signing In...' : 'Continue as Demo Customer'}
+                        {loading ? 'Signing In...' : 'Continue as Customer'}
                       </button>
                     </div>
 
                     <div className="relative flex py-1 items-center">
                       <div className="grow border-t border-gray-200" />
                       <span className="shrink mx-3 text-[11px] font-medium text-gray-400">
-                        Or sign in with demo credentials
+                        Or sign in with your credentials
                       </span>
                       <div className="grow border-t border-gray-200" />
                     </div>
@@ -333,14 +333,14 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                     <form onSubmit={handleCustomerSubmit} className="space-y-4">
                       <div>
                         <label htmlFor="cust-email" className="block text-xs font-semibold text-gray-700 mb-1">
-                          Demo Email or Username
+                          Email or Username
                         </label>
                         <input
                           id="cust-email"
                           type="text"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="customer@meridiancrest.demo"
+                          placeholder="customer@example.com"
                           className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0167C2]/30 focus:border-[#0167C2]"
                         />
                       </div>
@@ -348,7 +348,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                       <div>
                         <div className="flex items-center justify-between mb-1">
                           <label htmlFor="cust-password" className="block text-xs font-semibold text-gray-700">
-                            Demo Password
+                            Password
                           </label>
                           <button
                             type="button"
@@ -359,7 +359,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                             }}
                             className="text-xs font-medium text-[#0167C2] hover:underline cursor-pointer"
                           >
-                            Forgot / Set Demo Password?
+                            Forgot / Set Password?
                           </button>
                         </div>
                         <div className="relative">
@@ -368,7 +368,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                             type={showPassword ? 'text' : 'password'}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Enter demonstration password"
+                            placeholder="Enter password"
                             className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0167C2]/30 focus:border-[#0167C2]"
                           />
                           <button
@@ -387,7 +387,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                         disabled={loading}
                         className="w-full py-2.5 px-4 bg-[#9E1B32] hover:bg-[#821528] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
                       >
-                        {loading ? 'Signing In...' : 'Sign In to Demo Banking'}
+                        {loading ? 'Signing In...' : 'Sign In'}
                       </button>
                     </form>
 
@@ -401,7 +401,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                         }}
                         className="text-xs font-semibold text-[#0167C2] hover:underline cursor-pointer"
                       >
-                        Create a New Simulated Customer Account
+                        Create a Customer Account
                       </button>
                     </div>
                   </>
@@ -422,7 +422,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
 
                     <div>
                       <label htmlFor="reg-name" className="block text-xs font-semibold text-gray-700 mb-1">
-                        Demonstration Full Name
+                        Full Name
                       </label>
                       <input
                         id="reg-name"
@@ -436,21 +436,21 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
 
                     <div>
                       <label htmlFor="reg-email" className="block text-xs font-semibold text-gray-700 mb-1">
-                        Demonstration Email
+                        Email Address
                       </label>
                       <input
                         id="reg-email"
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="taylor@example.demo"
+                        placeholder="taylor@example.com"
                         className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0167C2]/30 focus:border-[#0167C2]"
                       />
                     </div>
 
                     <div>
                       <label htmlFor="reg-pass" className="block text-xs font-semibold text-gray-700 mb-1">
-                        Create Demo Password (min 8 chars)
+                        Create Password (min 8 chars)
                       </label>
                       <div className="relative">
                         <input
@@ -458,7 +458,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                           type={showPassword ? 'text' : 'password'}
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          placeholder="Choose a unique demo password"
+                          placeholder="Choose a password"
                           className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0167C2]/30 focus:border-[#0167C2]"
                         />
                         <button
@@ -477,7 +477,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                       disabled={loading}
                       className="w-full py-2.5 px-4 bg-[#0167C2] hover:bg-[#00529B] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
                     >
-                      {loading ? 'Creating Demo Profile...' : 'Create Demo Account'}
+                      {loading ? 'Creating Profile...' : 'Create Account'}
                     </button>
                   </form>
                 )}
@@ -500,11 +500,11 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                     {resetStep === 'request' ? (
                       <form onSubmit={handleRequestReset} className="space-y-4">
                         <p className="text-xs text-gray-600">
-                          Enter your demonstration email or username to receive a simulated 6-digit verification code in our on-screen demo inbox.
+                          Enter your email or username to receive a 6-digit verification code in the on-screen inbox.
                         </p>
                         <div>
                           <label htmlFor="reset-email" className="block text-xs font-semibold text-gray-700 mb-1">
-                            Demo Email or Username
+                            Email or Username
                           </label>
                           <input
                             id="reset-email"
@@ -519,16 +519,16 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                           disabled={loading}
                           className="w-full py-2.5 px-4 bg-[#0167C2] hover:bg-[#00529B] text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
                         >
-                          {loading ? 'Generating Code...' : 'Send Simulated Reset Code'}
+                          {loading ? 'Generating Code...' : 'Send Reset Code'}
                         </button>
                       </form>
                     ) : (
                       <form onSubmit={handleVerifyReset} className="space-y-4">
                         {demoInboxCode && (
                           <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900">
-                            <p className="font-bold">Simulated Demo Inbox</p>
+                            <p className="font-bold">On-screen Inbox</p>
                             <p className="mt-1">
-                              Your simulated password reset code is:{' '}
+                              Your password reset code is:{' '}
                               <span className="font-mono font-bold text-sm">{demoInboxCode}</span>
                             </p>
                           </div>
@@ -548,7 +548,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                         </div>
                         <div>
                           <label htmlFor="reset-new-pass" className="block text-xs font-semibold text-gray-700 mb-1">
-                            New Demo Password (min 8 chars)
+                            New Password (min 8 chars)
                           </label>
                           <div className="relative">
                             <input
@@ -593,7 +593,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                       : 'Administrator Operations Portal'}
                   </h2>
                   <p className="text-xs text-blue-100 mt-0.5">
-                    Protected role-based access for simulated banking oversight
+                    Protected role-based access for banking administration
                   </p>
                 </div>
               </div>
@@ -609,7 +609,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                 {adminConfigured === false ? (
                   <>
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900">
-                      No administrator passcode has been configured yet. Create the initial demonstration administrator password below to lock and activate the Admin Console (`admin@meridiancrest.demo`).
+                      No administrator passcode has been configured yet. Create the initial administrator password below to activate the Admin Console.
                     </div>
 
                     <div>
@@ -622,7 +622,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                           type={showAdminPassword ? 'text' : 'password'}
                           value={adminPassword}
                           onChange={(e) => setAdminPassword(e.target.value)}
-                          placeholder="Create strong demo admin password"
+                          placeholder="Create a strong administrator password"
                           className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#012169]/30 focus:border-[#012169]"
                         />
                         <button
