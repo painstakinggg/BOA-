@@ -233,7 +233,10 @@ Password reset now revokes all existing sessions for that customer in the same D
 
 Added `functions/_middleware.ts` to apply common response hardening headers, force all `/api/*` responses to be non-cacheable, and preserve same-origin camera access for the simulated check-deposit flow. The endpoint suite checks the cache, content-sniffing, frame, and referrer headers. The auth UI and `.env.example` now reflect that administrator credentials are configured privately, not through public first-run setup.
 
-The expanded local endpoint suite also verifies that public administrator claiming remains disabled when the secret is present, administrator login uses the server-side secret, and a password reset revokes the user's earlier session token. GitHub Actions run `49022442247` is validating these changes; do not treat this security stage as passed until the run finishes successfully.
+The expanded local endpoint suite also verifies that public administrator claiming remains disabled when the secret is present, administrator login uses the server-side secret, and a password reset revokes the user's earlier session token. GitHub Actions run `49022664446` passed after these security changes: dependency installation, SQLite migration checks, local D1 migrations, TypeScript, production build, and the Pages Functions endpoint integration suite.
+
+
+A route-by-route source sweep covered all 35 API function files. All customer and administrator data/mutation route groups contain the shared session guard; the intentionally public groups are health, product catalog, and the explicit authentication actions. Admin routes additionally enforce the administrator role, and customer routes enforce the customer role. This source sweep complements, but does not replace, the endpoint authorization tests.
 
 ### Remaining security/release blockers
 
