@@ -179,3 +179,10 @@ A second migration, `migrations/0002_seed_reference_data.sql`, now seeds the cus
 The new seed migration has not yet been applied to D1 or validated by SQLite/D1 execution. The original secondary sample customer (`alex.rivera@meridiancrest.demo`) is not included in this first D1 seed migration and should be assessed during the remaining seed-data parity review.
 
 Customer registration and the seed-data migration are committed on `cloudflare-pages-functions-prep`. This is implementation progress only; all previously listed build, typecheck, D1 compatibility, integration, security, and legacy-password blockers remain.
+## Seed parity and route inventory follow-up
+
+The D1 seed migration now also preserves the original second sample customer (`alex.rivera@meridiancrest.demo`), including the Checking and Savings accounts, Preferred Rewards Gold balance, and the two sample transactions created by the original SQLite startup routine. The registration username suffix was aligned with the original three-digit format.
+
+A directory-level inventory of `functions/api` confirms that the Pages Functions tree contains handlers for each original API group: health, auth, accounts, transactions, dashboard, recipients, transfers, billers, bill payments, check deposits, notifications, products, cart, product applications, rewards, statements, profile/settings, and administrator operations. This confirms route-group presence only; request/response parity and route resolution still require automated checks.
+
+The repository currently has no package lockfile or Wrangler configuration. A reproducible dependency install and local Pages Functions/D1 test harness therefore need to be established before claiming a successful build or runtime verification. No CI workflow was added that would give a misleading green check without those prerequisites.
