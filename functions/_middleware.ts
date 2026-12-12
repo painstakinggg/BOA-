@@ -1,6 +1,15 @@
 interface SecurityContext { request: Request; next: () => Promise<Response>; }
 export async function onRequest({ request, next }: SecurityContext): Promise<Response> {
-  const response = await next();
+  let response: Response;
+  try {
+    response = await next();
+  } catch (error) {
+    const invalidJson = error instanceof Error && error.message === "Invalid JSON request body.";
+    response = Response.json(
+      { error: invalidJson ? "Invalid JSON request body." : "Internal server error." },
+      { status: invalidJson ? 400 : 500 },
+    );
+  }
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("X-Frame-Options", "DENY");
