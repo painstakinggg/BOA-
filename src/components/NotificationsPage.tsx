@@ -59,7 +59,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ onNotifica
             <Bell className="w-5 h-5" />
             <div>
               <h2 className="text-lg font-bold">Notifications Center</h2>
-              <p className="text-xs text-white/85">Simulated account, transfer, payment, and security alerts</p>
+              <p className="text-xs text-white/85">Account, transfer, payment, and security alerts</p>
             </div>
           </div>
           <button
