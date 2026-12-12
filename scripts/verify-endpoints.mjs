@@ -207,7 +207,7 @@ try {
     method: "POST", body: { email: "ci.customer@example.demo" },
   });
   assert.equal(resetRequested.status, 200);
-  assert.match(resetRequested.data.demoInboxCode, /^\\d{6}$/);
+  assert.match(resetRequested.data.demoInboxCode, /^\d{6}$/);
   const reset = await request("/api/auth/reset-password", {
     method: "POST",
     body: { email: "ci.customer@example.demo", code: resetRequested.data.demoInboxCode, newPassword: "Updated-Test-Pass-2026!" },
