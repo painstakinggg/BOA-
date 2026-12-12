@@ -35,6 +35,9 @@ jobs:
       - name: Verify database migrations and seed data
         run: npm run verify:migrations
 
+      - name: Apply migrations to local Cloudflare D1
+        run: npm run verify:d1
+
       - name: TypeScript checks
         run: npm run lint
 
