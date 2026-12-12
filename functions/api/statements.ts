@@ -1,5 +1,5 @@
-import { all, type Env } from "../../_shared/d1";
-import { requireSession, roleError } from "../../_shared/auth";
+import { all, type Env } from "../_shared/d1";
+import { requireSession, roleError } from "../_shared/auth";
 interface Context{request:Request;env:Env;}
 interface StatementRow{id:number;user_id:number;account_id:number;account_nickname:string;masked_number:string;period_label:string;statement_date:string;opening_balance:number;closing_balance:number;total_credits:number;total_debits:number;}
 export async function onRequestGet({request,env}:Context):Promise<Response>{
