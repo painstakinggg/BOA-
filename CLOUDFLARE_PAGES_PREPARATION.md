@@ -193,3 +193,10 @@ The original Node server stores passwords as Node `scrypt` hashes (`salt:hexDige
 For an administrator whose old `system_settings.admin_password_hash` is already populated with a scrypt hash, configure the new `ADMIN_DEMO_PASSCODE` as a Cloudflare Pages secret before enabling administrator login. The new admin login path checks this secret first, avoiding an unsafe public re-claim path. Do not put it in a `VITE_` variable or commit it to the repository.
 
 This is a compatibility path, not an automatic hash migration. Validate it with imported legacy customer/admin records before production-like use. Reset codes are currently returned in `demoInboxCode` because this application is explicitly a simulated banking demonstration.
+## Automated validation added
+
+`scripts/verify-migrations.mjs` now applies both migration files to an in-memory SQLite database and checks the expected row counts for roles, products, demo users, accounts, transactions, recipients, billers, payments, notifications, cart items, rewards, reward events, and statements. It also checks foreign-key integrity and the expected passwordless initial demo/admin profiles.
+
+`npm run verify:migrations` exposes this check. `.github/workflows/boa-prep-checks.yml` runs dependency installation, the migration smoke test, TypeScript checks (`npm run lint`), and the Vite production build on pushes and pull requests targeting `cloudflare-pages-functions-prep`.
+
+The workflow has been triggered on the prep branch. At the time of this documentation update, dependency installation is still in progress; no migration, TypeScript, or build result is claimed yet. The migration smoke test uses SQLite via the existing `better-sqlite3` development dependency and is not a substitute for applying migrations to Cloudflare D1.
