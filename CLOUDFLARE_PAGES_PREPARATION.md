@@ -151,3 +151,23 @@ Administrator-only Pages Functions are now present for:
 Each handler enforces the admin role through the shared session guard. Administrator balance adjustments write the account update, transaction and customer notification through a D1 batch, then record an audit entry. These financial/admin mutations still require integration tests and concurrency review.
 
 Registration (`POST /api/auth/register`) is still not migrated. The existing Express registration also seeds a complete demonstration portfolio; the Pages migration must preserve that behavior rather than silently creating a bare user. The full route inventory and build/test verification remain outstanding.
+
+## Customer registration migration update
+
+`POST /api/auth/register` is now implemented through the Pages auth action handler. It preserves the original validation, generated username pattern, demo profile fields, 201 response shape, session creation, and registration audit event. The new `functions/_shared/seed-customer.ts` recreates the original simulated customer portfolio: three accounts, the seeded transaction history, recipients, billers and bill payments, notifications, first three catalog cart items, rewards and reward events, and statements.
+
+Portfolio seeding is performed through D1 operations. If seeding fails, registration attempts to remove the new user so the schema's cascading relationships can clean up its partial portfolio. This failure path and the D1 `INSERT ... RETURNING` behavior have not yet been exercised against a real D1 database.
+
+## Current route inventory status
+
+The prep branch now has Pages Function files for the original customer and administrator route groups, including product/cart/application handlers and customer registration. This is a source-tree inventory only—not evidence that every route has been typechecked or run. The original 55-route contract still needs a line-by-line comparison against the new handlers, followed by a working build/test environment and D1 integration tests.
+
+## Remaining release blockers
+
+- Build, TypeScript checks, Pages Functions route resolution, and automated API/security tests have not been run.
+- The initial schema still needs a D1 compatibility review and a real migration dry run.
+- Existing Node scrypt password hashes remain incompatible with the new PBKDF2 verifier; define and test the secure existing-account migration/reset process.
+- D1 batch consistency, transaction behavior, conditional balance writes, and registration cleanup need integration testing.
+- Review SQLite data and Git history before any database import; do not import the tracked WAL.
+- `better-sqlite3` must remain isolated from the Cloudflare runtime build.
+- No Cloudflare Pages project, D1 database, secrets, or deployment have been provisioned. `main` remains untouched.
