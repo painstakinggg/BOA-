@@ -225,3 +225,23 @@ Two money-movement race conditions were corrected before the successful run. Tra
 CI run `49020674524` completed successfully on the preparation branch. All steps passed: dependency installation, SQLite migration smoke test, local D1 migrations, TypeScript, Vite build, and the endpoint integration suite. The endpoint tests use a local D1 emulator and seeded synthetic accounts; they do not connect to a real bank or execute real financial transfers.
 
 Remaining verification: administrator balance-adjustment behavior has been hardened in code but is not yet covered by an authenticated administrator integration test. Registration rollback, password reset, Zelle recipient transfer, check-deposit behavior, and additional concurrency/failure-injection cases also remain to be tested. No remote Cloudflare resources or deployments have been created.
+## Security and deployment-readiness review
+
+The security review identified a critical first-run administrator takeover risk: the original unauthenticated `POST /api/auth/admin-claim` endpoint allowed the first visitor to choose the administrator password on a fresh database. The endpoint is now disabled for public claiming. Administrator authentication requires `ADMIN_DEMO_PASSCODE` provisioned out-of-band as a Cloudflare Pages server-side secret; the sign-in UI no longer offers first-run public setup. The local endpoint test harness supplies a temporary, non-production `.dev.vars` value and removes the file when tests finish. `.dev.vars` is ignored by Git.
+
+Password reset now revokes all existing sessions for that customer in the same D1 batch as the password update and one-time reset-code consumption. Malformed JSON in the authentication handlers now returns HTTP 400 instead of surfacing as an unhandled server error.
+
+Added `functions/_middleware.ts` to apply common response hardening headers and force all `/api/*` responses to be non-cacheable. The endpoint suite checks the cache, content-sniffing, frame, and referrer headers. The auth UI and `.env.example` now reflect that administrator credentials are configured privately, not through public first-run setup.
+
+The expanded local endpoint suite also verifies that public administrator claiming remains disabled when the secret is present, administrator login uses the server-side secret, and a password reset revokes the user's earlier session token. GitHub Actions run `49022442247` is validating these changes; do not treat this security stage as passed until the run finishes successfully.
+
+### Remaining security/release blockers
+
+- The customer demo sign-in intentionally creates a session for the shared seeded demonstration customer. This is acceptable only for a clearly labelled, non-production simulation; it is not an identity-verification mechanism.
+- Password-reset codes are returned as `demoInboxCode` to support the simulated inbox UI. This is not a production password-reset delivery design and must be replaced before any real customer use.
+- Authentication and registration endpoints do not yet have an application-level rate limiter or abuse controls. Configure Cloudflare rate limiting/Turnstile or an equivalent control before exposing the Preview publicly.
+- The original SQLite database/WAL are absent from the current prep-branch tree, but the previously tracked WAL may remain in Git history. A history and data-sensitivity review is still required before sharing the repository more broadly or importing any data. Do not import the old SQLite database or WAL into D1.
+- Confirm every API response is covered by the new middleware and perform a full browser-level security/CSP review. A Content Security Policy has intentionally not been added yet because the frontend asset and inline-script requirements have not been audited.
+- Confirm Pages Preview variables/secrets, D1 bindings, allowed deployment branch, and rollback plan before creating the remote Preview environment.
+
+No remote Cloudflare resources, secrets, database, or deployments have been created. The all-zero D1 ID remains a local-only placeholder, and `main` remains untouched.
