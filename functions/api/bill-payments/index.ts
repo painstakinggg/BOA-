@@ -1,40 +1,131 @@
-import { all, errorJson, first, json, readJson, run, type Env } from "../../_shared/d1";
+import { all, batch, errorJson, first, json, type Env } from "../../_shared/d1";
 import { requireSession, roleError, writeAuditLog } from "../../_shared/auth";
 import { generateRefCode } from "../../_shared/crypto";
-interface Context {request:Request;env:Env;}
-interface PaymentRow {id:number;user_id:number;biller_id:number;biller_name:string;account_id:number;account_name?:string;amount:number;scheduled_date:string;memo:string;status:string;reference_code:string;created_at:string;}
-interface BillerRow {id:number;name:string;category:string;account_number_masked:string;}
-interface AccountRow {id:number;nickname:string;account_type:string;status:string;available_balance:number;current_balance:number;}
-function formatPayment(p:PaymentRow){return {id:p.id,userId:p.user_id,billerId:p.biller_id,billerName:p.biller_name,accountId:p.account_id,accountName:p.account_name,amount:Number(p.amount),scheduledDate:p.scheduled_date,memo:p.memo,status:p.status,referenceCode:p.reference_code,createdAt:p.created_at};}
-export async function onRequestGet({request,env}:Context):Promise<Response>{
- const s=await requireSession(request,env);if(s.response)return s.response;const f=roleError(s.user,"customer");if(f)return f;
- const rows=await all<PaymentRow>(env.DB,`SELECT bp.*,a.nickname AS account_name FROM bill_payments bp JOIN accounts a ON bp.account_id=a.id WHERE bp.user_id=? ORDER BY bp.created_at DESC,bp.id DESC`,[s.user.id]);
- return json({payments:rows.map(formatPayment)});
+
+interface Context { request: Request; env: Env; }
+interface PaymentRow {
+  id: number; user_id: number; biller_id: number; biller_name: string;
+  account_id: number; account_name?: string; amount: number; scheduled_date: string;
+  memo: string; status: string; reference_code: string; created_at: string;
 }
-export async function onRequestPost({request,env}:Context):Promise<Response>{
- const s=await requireSession(request,env);if(s.response)return s.response;const f=roleError(s.user,"customer");if(f)return f;
- const b=await readJson<{billerId?:unknown;accountId?:unknown;amount?:unknown;scheduledDate?:unknown;memo?:unknown}>(request);
- const billerId=Number(b.billerId),accountId=Number(b.accountId),raw=typeof b.amount==="number"?b.amount:Number(b.amount);
- const amount=Number.isFinite(raw)&&raw>0?Math.round(raw*100)/100:null;
- const scheduledDate=typeof b.scheduledDate==="string"?b.scheduledDate.trim():"";
- const memo=typeof b.memo==="string"?b.memo.trim().slice(0,120):"";
- if(!amount||amount>100000)return errorJson("Please enter a valid payment amount greater than $0.00.",400);
- if(!/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate))return errorJson("Please select a valid payment date.",400);
- const biller=await first<BillerRow>(env.DB,"SELECT * FROM billers WHERE id=? AND user_id=?",[billerId,s.user.id]);
- if(!biller)return errorJson("Selected biller not found.",400);
- const acc=await first<AccountRow>(env.DB,"SELECT * FROM accounts WHERE id=? AND user_id=?",[accountId,s.user.id]);
- if(!acc||acc.status!=="Active")return errorJson("Selected payment account is unavailable.",400);
- if(acc.account_type==="Credit Card")return errorJson("Please choose a Checking or Savings account for Bill Pay.",400);
- if(Number(acc.available_balance)<amount)return errorJson(`Insufficient funds in ${acc.nickname} for this payment.`,400);
- const now=new Date().toISOString(),ref=generateRefCode("BP"),immediate=scheduledDate<=now.slice(0,10),status=immediate?"Completed":"Scheduled";
- const inserted=await run(env.DB,`INSERT INTO bill_payments(user_id,biller_id,biller_name,account_id,amount,scheduled_date,memo,status,reference_code,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)`,[s.user.id,biller.id,biller.name,acc.id,amount,scheduledDate,memo,status,ref,now]);
- if(immediate){
-  const avail=Math.round((Number(acc.available_balance)-amount)*100)/100,curr=Math.round((Number(acc.current_balance)-amount)*100)/100;
-  const changed=await run(env.DB,"UPDATE accounts SET available_balance=?,current_balance=? WHERE id=? AND user_id=? AND available_balance>=?",[avail,curr,acc.id,s.user.id,amount]);
-  if(Number(changed.meta?.changes??0)===0)return errorJson("Insufficient funds for this payment.",400);
-  await run(env.DB,`INSERT INTO transactions(account_id,user_id,tx_type,category,merchant_or_title,description,amount,direction,status,balance_after,reference_code,is_simulated,occurred_at) VALUES(?,?,'Bill Payment',?,?,?,?,'debit','Completed',?,?,1,?)`,[acc.id,s.user.id,biller.category,biller.name,memo||`Simulated bill payment (${biller.account_number_masked})`,amount,avail,ref,now]);
- }
- await run(env.DB,"INSERT INTO notifications(user_id,category,title,message,is_read,created_at) VALUES(?,'Payment',?,?,0,?)",[s.user.id,immediate?"Simulated Bill Payment Completed":"Simulated Bill Payment Scheduled",`${biller.name} payment of $${amount.toFixed(2)} from ${acc.nickname} is ${status.toLowerCase()} (${ref}).`,now]);
- await writeAuditLog(env,s.user.id,s.user.email,"customer","BILL_PAYMENT","bill_payment",String(inserted.meta?.last_row_id),`Simulated bill payment $${amount.toFixed(2)} to ${biller.name} (${status})`);
- return json({payment:{id:Number(inserted.meta?.last_row_id),billerName:biller.name,accountName:acc.nickname,amount,scheduledDate,status,referenceCode:ref}},201);
+interface BillerRow { id: number; name: string; category: string; account_number_masked: string; }
+interface AccountRow {
+  id: number; nickname: string; account_type: string; status: string;
+  available_balance: number; current_balance: number;
+}
+
+function formatPayment(payment: PaymentRow) {
+  return {
+    id: payment.id, userId: payment.user_id, billerId: payment.biller_id,
+    billerName: payment.biller_name, accountId: payment.account_id,
+    accountName: payment.account_name, amount: Number(payment.amount),
+    scheduledDate: payment.scheduled_date, memo: payment.memo, status: payment.status,
+    referenceCode: payment.reference_code, createdAt: payment.created_at,
+  };
+}
+
+export async function onRequestGet({ request, env }: Context): Promise<Response> {
+  const session = await requireSession(request, env);
+  if (session.response) return session.response;
+  const forbidden = roleError(session.user, "customer");
+  if (forbidden) return forbidden;
+
+  const rows = await all<PaymentRow>(env.DB, `SELECT bp.*,a.nickname AS account_name
+    FROM bill_payments bp JOIN accounts a ON bp.account_id=a.id
+    WHERE bp.user_id=? ORDER BY bp.created_at DESC,bp.id DESC`, [session.user.id]);
+  return json({ payments: rows.map(formatPayment) });
+}
+
+export async function onRequestPost({ request, env }: Context): Promise<Response> {
+  const session = await requireSession(request, env);
+  if (session.response) return session.response;
+  const forbidden = roleError(session.user, "customer");
+  if (forbidden) return forbidden;
+
+  let body: { billerId?: unknown; accountId?: unknown; amount?: unknown; scheduledDate?: unknown; memo?: unknown };
+  try { body = await request.json() as typeof body; }
+  catch { return errorJson("Invalid JSON request body.", 400); }
+
+  const billerId = Number(body.billerId);
+  const accountId = Number(body.accountId);
+  const rawAmount = typeof body.amount === "number" ? body.amount : Number(body.amount);
+  const amount = Number.isFinite(rawAmount) && rawAmount > 0 ? Math.round(rawAmount * 100) / 100 : null;
+  const scheduledDate = typeof body.scheduledDate === "string" ? body.scheduledDate.trim() : "";
+  const memo = typeof body.memo === "string" ? body.memo.trim().slice(0, 120) : "";
+
+  if (!amount || amount > 100000) return errorJson("Please enter a valid payment amount greater than $0.00.", 400);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate)) return errorJson("Please select a valid payment date.", 400);
+
+  const biller = await first<BillerRow>(env.DB,
+    "SELECT * FROM billers WHERE id=? AND user_id=?", [billerId, session.user.id]);
+  if (!biller) return errorJson("Selected biller not found.", 400);
+
+  const account = await first<AccountRow>(env.DB,
+    "SELECT * FROM accounts WHERE id=? AND user_id=?", [accountId, session.user.id]);
+  if (!account || account.status !== "Active") return errorJson("Selected payment account is unavailable.", 400);
+  if (account.account_type === "Credit Card") return errorJson("Please choose a Checking or Savings account for Bill Pay.", 400);
+  if (Number(account.available_balance) < amount) {
+    return errorJson(`Insufficient funds in ${account.nickname} for this payment.`, 400);
+  }
+
+  const now = new Date().toISOString();
+  const reference = generateRefCode("BP");
+  const immediate = scheduledDate <= now.slice(0, 10);
+  const status = immediate ? "Completed" : "Scheduled";
+  const paymentValues = [session.user.id, biller.id, biller.name, account.id, amount, scheduledDate, memo, status, reference, now];
+
+  let paymentId = 0;
+  if (immediate) {
+    const results = await batch(env.DB, [
+      env.DB.prepare(`UPDATE accounts
+        SET available_balance=ROUND(available_balance-?,2),
+            current_balance=ROUND(current_balance-?,2)
+        WHERE id=? AND user_id=? AND status='Active'
+          AND account_type<>'Credit Card' AND available_balance>=?`)
+        .bind(amount, amount, account.id, session.user.id, amount),
+      env.DB.prepare(`INSERT INTO bill_payments
+        (user_id,biller_id,biller_name,account_id,amount,scheduled_date,memo,status,reference_code,created_at)
+        SELECT ?,?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(...paymentValues),
+      env.DB.prepare(`INSERT INTO transactions
+        (account_id,user_id,tx_type,category,merchant_or_title,description,amount,direction,status,balance_after,reference_code,is_simulated,occurred_at)
+        SELECT a.id,a.user_id,'Bill Payment',?,?,?,?,'debit','Completed',a.available_balance,?,1,?
+        FROM accounts a WHERE a.id=? AND a.user_id=? AND changes()=1`)
+        .bind(biller.category, biller.name,
+          memo || `Simulated bill payment (${biller.account_number_masked})`,
+          amount, reference, now, account.id, session.user.id),
+      env.DB.prepare(`INSERT INTO notifications(user_id,category,title,message,is_read,created_at)
+        SELECT ?,'Payment','Simulated Bill Payment Completed',?,0,? WHERE changes()=1`)
+        .bind(session.user.id,
+          `${biller.name} payment of $${amount.toFixed(2)} from ${account.nickname} is completed (${reference}).`,
+          now),
+    ]);
+    if (Number(results[0]?.meta?.changes ?? 0) !== 1) {
+      return errorJson("Insufficient funds for this payment.", 400);
+    }
+    paymentId = Number(results[1]?.meta?.last_row_id ?? 0);
+  } else {
+    const results = await batch(env.DB, [
+      env.DB.prepare(`INSERT INTO bill_payments
+        (user_id,biller_id,biller_name,account_id,amount,scheduled_date,memo,status,reference_code,created_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?)`).bind(...paymentValues),
+      env.DB.prepare(`INSERT INTO notifications(user_id,category,title,message,is_read,created_at)
+        SELECT ?,'Payment','Simulated Bill Payment Scheduled',?,0,? WHERE changes()=1`)
+        .bind(session.user.id,
+          `${biller.name} payment of $${amount.toFixed(2)} from ${account.nickname} is scheduled (${reference}).`,
+          now),
+    ]);
+    paymentId = Number(results[0]?.meta?.last_row_id ?? 0);
+  }
+
+  if (!paymentId) return errorJson("Unable to record the simulated bill payment.", 500);
+  await writeAuditLog(env, session.user.id, session.user.email, "customer",
+    "BILL_PAYMENT", "bill_payment", String(paymentId),
+    `Simulated bill payment $${amount.toFixed(2)} to ${biller.name} (${status})`);
+
+  return json({
+    payment: {
+      id: paymentId, billerName: biller.name, accountName: account.nickname,
+      amount, scheduledDate, status, referenceCode: reference,
+    },
+  }, 201);
 }
