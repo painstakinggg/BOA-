@@ -213,6 +213,8 @@ try {
     body: { email: "ci.customer@example.demo", code: resetRequested.data.demoInboxCode, newPassword: "Updated-Test-Pass-2026!" },
   });
   assert.equal(reset.status, 200);
+  const resetRevokedSession = await request("/api/auth/me", { token: registeredToken });
+  assert.equal(resetRevokedSession.status, 401, "password reset must revoke all existing sessions");
   const replayReset = await request("/api/auth/reset-password", {
     method: "POST",
     body: { email: "ci.customer@example.demo", code: resetRequested.data.demoInboxCode, newPassword: "Another-Test-Pass-2026!" },
