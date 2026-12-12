@@ -29,14 +29,14 @@ async function waitForServer() {
   throw new Error(`Pages dev did not become ready.\n${serverOutput}`);
 }
 
-async function request(path, { method = "GET", token, body } = {}) {
+async function request(path, { method = "GET", token, body, rawBody } = {}) {
   const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined || rawBody !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch(`${base}${path}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: rawBody !== undefined ? rawBody : body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await response.text();
   let data;
@@ -155,6 +155,11 @@ try {
   });
   assert.equal(opened.status, 201, `account opening should succeed: ${JSON.stringify(opened.data)}`);
   assert.equal(Number(opened.data.account.availableBalance), 25, "opening deposit should be reflected in the new account");
+
+  const malformedCartWrite = await request("/api/cart", {
+    method: "POST", token, rawBody: String.fromCharCode(123),
+  });
+  assert.equal(malformedCartWrite.status, 400, "malformed JSON in shared readJson handlers must return 400");
 
   const cart = await request("/api/cart", { token });
   assert.equal(cart.status, 200, "customer should retrieve their seeded cart");
