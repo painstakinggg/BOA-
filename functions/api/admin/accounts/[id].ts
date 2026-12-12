@@ -23,7 +23,7 @@ export async function onRequestPost({request,env,params}:Context):Promise<Respon
       SET current_balance=CASE WHEN ?='credit' THEN MAX(0,ROUND(current_balance-?,2)) ELSE ROUND(current_balance+?,2) END,
           available_balance=MAX(0,ROUND(COALESCE(credit_limit,15000)-
             CASE WHEN ?='credit' THEN MAX(0,ROUND(current_balance-?,2)) ELSE ROUND(current_balance+?,2) END,2))
-      WHERE id=? AND changes()=1`)
+      WHERE id=?`)
       .bind(type,amount,amount,type,amount,amount,id)
   : env.DB.prepare(`UPDATE accounts
       SET available_balance=CASE WHEN ?='credit' THEN ROUND(available_balance+?,2) ELSE ROUND(available_balance-?,2) END,
