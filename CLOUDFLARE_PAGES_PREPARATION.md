@@ -20,6 +20,17 @@ That runtime is not compatible with Cloudflare Pages Functions as-is. Pages Func
 - It defines 20 tables: roles, system_settings, users, sessions, password_resets, accounts, transactions, recipients, transfers, billers, bill_payments, check_deposits, notifications, products, cart_items, applications, rewards, reward_events, statements, and audit_logs.
 - The committed SQLite WAL sidecar is excluded from this branch and local SQLite files are now ignored. Its contents have not been imported into D1.
 
+## Work completed on the preparation branch
+
+- Added `functions/_shared/d1.ts` with typed Pages environment bindings, parameterized D1 query helpers, JSON response helpers, and request-body parsing.
+- Added `functions/_shared/crypto.ts` using Workers Web Crypto: PBKDF2-HMAC-SHA-256 password hashes (600,000 iterations), SHA-256 session-token hashing, cryptographically random tokens/reference suffixes, and constant-time comparison.
+- Added `functions/api/health.ts`, preserving the existing `{ status: "ok", simulated: true }` response at `/api/health`.
+- These are foundational building blocks only. The existing 55 Express routes have **not** yet been migrated, and no deployment is safe at this stage.
+
+### Authentication migration constraint
+
+The existing password format is Node scrypt (`salt:hexDigest`). The new Workers helper deliberately does not pretend those hashes are PBKDF2 and will not silently accept them. Existing scrypt accounts need an explicit password-reset/re-enrolment path before they can authenticate against the new runtime, or a separately reviewed compatible migration strategy. New/updated passwords can use the PBKDF2 format. Do not switch traffic until this transition is designed and tested.
+
 ## Required implementation work before creating the Pages project
 
 1. **Convert the API runtime.** Replace Express router/middleware with Pages Function handlers under `functions/api/`. Preserve the existing request paths, methods, JSON response shapes, status codes, auth checks, and user scoping across all 55 routes.
@@ -41,7 +52,7 @@ That runtime is not compatible with Cloudflare Pages Functions as-is. Pages Func
 
 ## Important implementation blockers
 
-- Existing authentication uses Node `crypto.scryptSync` and `crypto.randomBytes`; this needs a Workers-compatible replacement.
+- Existing authentication uses Node `crypto.scryptSync` and `crypto.randomBytes`; the new Web Crypto helper is in place, but the legacy scrypt account migration/reset path is still outstanding.
 - Existing API code uses synchronous SQLite statements and transactions in many handlers; this requires a deliberate async refactor, not a mechanical import replacement.
 - The database sidecar file was tracked in the source repository. This branch removes it from the working tree and prevents new SQLite files from being committed, but a Git history cleanup and credential/data review may still be required if it contained sensitive information.
 - The current sample data uses US-dollar amounts, US addresses, and simulated financial operations. Infrastructure migration does not convert this into a real bank or payment network.
