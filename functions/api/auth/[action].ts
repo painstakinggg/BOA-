@@ -334,52 +334,12 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "admin-claim" && request.method === "POST") {
-    if (env.ADMIN_DEMO_PASSCODE?.trim()) {
-      return errorJson("Administrator passcode is already configured via environment secrets.", 403);
+    // Never allow an unauthenticated visitor to claim the seeded administrator.
+    // The administrator credential must be provisioned out-of-band as a Pages secret.
+    if (!env.ADMIN_DEMO_PASSCODE?.trim()) {
+      return errorJson("Administrator setup is disabled until ADMIN_DEMO_PASSCODE is configured as a server-side environment secret.", 503);
     }
-    const existing = await first<{ value: string }>(
-      env.DB,
-      "SELECT value FROM system_settings WHERE key = 'admin_password_hash'",
-    );
-    if (existing) {
-      return errorJson("Administrator account has already been claimed. Please sign in.", 403);
-    }
-
-    const body = await readJson<{ password?: unknown }>(request);
-    const password = typeof body.password === "string" ? body.password : "";
-    if (password.length < 8) {
-      return errorJson("Administrator password must be at least 8 characters.", 400);
-    }
-
-    const admin = await first<UserRow>(
-      env.DB,
-      `SELECT u.*, r.name AS role_name FROM users u
-       JOIN roles r ON u.role_id = r.id
-       WHERE r.name = 'admin' LIMIT 1`,
-    );
-    if (!admin) return errorJson("Administrator profile missing.", 500);
-
-    const passwordHash = await hashPassword(password);
-    const now = new Date().toISOString();
-    try {
-      await env.DB.batch([
-        env.DB.prepare(
-          "INSERT INTO system_settings (key, value) VALUES ('admin_password_hash', ?)",
-        ).bind(passwordHash),
-        env.DB.prepare(
-          "UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?",
-        ).bind(passwordHash, now, admin.id),
-      ]);
-    } catch {
-      return errorJson("Administrator account has already been claimed. Please sign in.", 403);
-    }
-
-    const token = await createSession(env, admin.id, "admin");
-    await writeAuditLog(
-      env, admin.id, admin.email, "admin", "ADMIN_CLAIM_SETUP",
-      "user", String(admin.id), "Initial demonstration administrator password configured",
-    );
-    return json({ token, user: formatUserRow(admin) }, 201);
+    return errorJson("Administrator passcode is already configured via environment secrets. Sign in instead.", 403);
   }
 
   return errorJson("Not found.", 404);
