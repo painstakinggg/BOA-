@@ -205,3 +205,10 @@ The workflow has been triggered on the prep branch. At the time of this document
 The first completed CI validation run passed dependency installation and `npm run verify:migrations`, then failed `tsc --noEmit`. The errors identified six incorrect relative imports to `functions/_shared` and two Web Crypto `BufferSource` typing mismatches. The route imports were corrected in the admin customer, admin notifications, dashboard, statements, and transactions handlers. The PBKDF2 helper now copies salt bytes into a concrete `ArrayBuffer` before passing them to Web Crypto; hashing parameters and iteration counts were not weakened.
 
 A fresh GitHub Actions run was triggered for commit `9cf8d9307f9d155714cd555d2d8454859d52f831`. Its final result has not yet been confirmed. The earlier migration smoke test remains green; frontend build and D1 integration validation are still outstanding.
+## Local Cloudflare D1 validation
+
+Added `wrangler.jsonc` for Cloudflare Pages with `dist` as the build output, the existing `DB` binding, and `migrations/` as the D1 migration directory. Its `database_id` is an all-zero local placeholder only; it is not a real Cloudflare database ID and must be replaced with the actual ID before any remote D1 operation or deployment.
+
+Added Wrangler 4.162.x as a development dependency and `npm run verify:d1`, which applies the complete migration set to Wrangler's local D1 emulator. CI now runs this after the SQLite migration smoke test. The workflow run for commit `c51c3540f8a3db641dfdcc3b720d981c3d8089c8` completed successfully: dependency installation, SQLite migration smoke test, local D1 migration application, TypeScript checks, and Vite production build all passed.
+
+This validates that both migration files apply under Wrangler's local D1 environment. It does not create a remote D1 database, test live Pages bindings/secrets, or prove every API handler's transactional behavior. The next verification stage remains endpoint-level D1 tests, especially money movement, registration rollback, and admin balance changes.
