@@ -33,7 +33,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
   const [newRecName, setNewRecName] = useState('');
   const [newRecEmail, setNewRecEmail] = useState('');
   const [newRecPhone, setNewRecPhone] = useState('');
-  const [newRecBank, setNewRecBank] = useState('External Demo Bank');
+  const [newRecBank, setNewRecBank] = useState('External Bank');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +99,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
       }
     } else if (activeTab === 'zelle') {
       if (!selectedRec) {
-        setError('Please select a Zelle® demonstration recipient.');
+        setError('Please select a Zelle® recipient.');
         return;
       }
     }
@@ -144,7 +144,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
       await loadData();
       onBalancesUpdated();
     } catch (err: any) {
-      setError(err?.message || 'Simulated transfer failed.');
+      setError(err?.message || 'Transfer failed.');
     } finally {
       setLoading(false);
     }
@@ -170,14 +170,14 @@ export const TransferPage: React.FC<TransferPageProps> = ({
           name: newRecName.trim(),
           email: newRecEmail.trim(),
           phone: newRecPhone.trim(),
-          bankName: newRecBank.trim() || 'External Demo Bank',
+          bankName: newRecBank.trim() || 'External Bank',
         }),
       });
       setNewRecName('');
       setNewRecEmail('');
       setNewRecPhone('');
       setRecipientId(String(res.recipient.id));
-      setInfoMsg(`Added demonstration recipient ${res.recipient.name}.`);
+      setInfoMsg(`Added recipient ${res.recipient.name}.`);
       await loadData();
     } catch (err: any) {
       setError(err?.message || 'Could not add recipient.');
@@ -209,13 +209,13 @@ export const TransferPage: React.FC<TransferPageProps> = ({
       <div className="bg-white rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] overflow-hidden">
         <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold">Transfer | Zelle® (Simulated)</h2>
+            <h2 className="text-lg font-bold">Transfer | Zelle®</h2>
             <p className="text-xs text-white/85 mt-0.5">
-              Move funds between accounts or send simulated peer-to-peer payments
+              Move funds between accounts or send peer-to-peer payments
             </p>
           </div>
           <span className="text-[11px] bg-white/15 px-2.5 py-1 rounded text-white">
-            Simulated Network Only
+            Preview Network
           </span>
         </div>
 
@@ -309,7 +309,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <label htmlFor="tr-recip" className="block text-xs font-bold text-gray-700">
-                          Zelle® Demonstration Recipient
+                          Zelle® Recipient
                         </label>
                         <button
                           type="button"
@@ -366,7 +366,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                   </div>
 
                   <p className="text-[11px] text-gray-500">
-                    All transfers execute only against simulated demonstration balances and never connect to real banking or Zelle® networks.
+                    This preview updates the balances shown here only. No real funds move and no external bank or Zelle® network is contacted.
                   </p>
 
                   <div className="pt-1 flex items-center gap-3">
@@ -374,7 +374,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                       type="submit"
                       className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold cursor-pointer"
                     >
-                      Review Simulated Transfer
+                      Review Transfer
                     </button>
                     <button
                       type="button"
@@ -389,12 +389,12 @@ export const TransferPage: React.FC<TransferPageProps> = ({
 
               {step === 'review' && (
                 <div className="max-w-lg space-y-4">
-                  <h3 className="text-base font-bold text-gray-900">Review Simulated Transfer</h3>
+                  <h3 className="text-base font-bold text-gray-900">Review Transfer</h3>
                   <div className="bg-gray-50 rounded-xl p-4 space-y-2.5 text-sm border border-gray-200">
                     <div className="flex justify-between">
                       <span className="text-gray-500">Transfer Type</span>
                       <span className="font-semibold text-gray-900">
-                        {activeTab === 'zelle' ? 'Simulated Zelle® Payment' : 'Simulated Internal Transfer'}
+                        {activeTab === 'zelle' ? 'Zelle® Payment' : 'Internal Transfer'}
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -428,7 +428,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                       disabled={loading}
                       className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
                     >
-                      {loading ? 'Processing...' : 'Confirm Simulated Transfer'}
+                      {loading ? 'Processing...' : 'Confirm Transfer'}
                     </button>
                     <button
                       type="button"
@@ -448,7 +448,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                     <CheckCircle2 className="w-10 h-10 text-emerald-600 shrink-0" />
                     <div>
                       <h3 className="text-base font-bold text-gray-900">
-                        Simulated Transfer Completed
+                        Transfer Recorded
                       </h3>
                       <p className="text-xs text-gray-500">
                         Reference: <span className="font-mono font-semibold text-gray-800">{confirmedTransfer.referenceCode}</span>
@@ -460,7 +460,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                     <p><span className="text-gray-500">From:</span> <strong>{confirmedTransfer.sourceName}</strong></p>
                     <p><span className="text-gray-500">To:</span> <strong>{confirmedTransfer.destinationName}</strong></p>
                     <p className="text-[#9E1B32] font-medium pt-1">
-                      Account balances and transaction records have been updated in the demonstration database.
+                      The account balances and transaction records shown here have been updated. No funds were moved through a bank.
                     </p>
                   </div>
                   <button
@@ -478,7 +478,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
           {activeTab === 'recipients' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-5">
-                <h3 className="text-sm font-bold text-gray-900 mb-3">Add Demonstration Recipient</h3>
+                <h3 className="text-sm font-bold text-gray-900 mb-3">Add Recipient</h3>
                 <form onSubmit={handleAddRecipient} className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
                   <div>
                     <label htmlFor="rec-name" className="block text-xs font-semibold text-gray-700 mb-1">Full Name</label>
@@ -492,7 +492,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                     />
                   </div>
                   <div>
-                    <label htmlFor="rec-email" className="block text-xs font-semibold text-gray-700 mb-1">Demo Email</label>
+                    <label htmlFor="rec-email" className="block text-xs font-semibold text-gray-700 mb-1">Email Address</label>
                     <input
                       id="rec-email"
                       type="email"
@@ -503,7 +503,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                     />
                   </div>
                   <div>
-                    <label htmlFor="rec-phone" className="block text-xs font-semibold text-gray-700 mb-1">Demo Mobile Number</label>
+                    <label htmlFor="rec-phone" className="block text-xs font-semibold text-gray-700 mb-1">Mobile Number</label>
                     <input
                       id="rec-phone"
                       type="text"
@@ -534,7 +534,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
               </div>
 
               <div className="lg:col-span-7">
-                <h3 className="text-sm font-bold text-gray-900 mb-3">Saved Demonstration Recipients</h3>
+                <h3 className="text-sm font-bold text-gray-900 mb-3">Saved Recipients</h3>
                 <div className="divide-y divide-gray-200 border border-gray-200 rounded-xl overflow-hidden">
                   {recipients.map((rec) => (
                     <div key={rec.id} className="p-4 flex items-center justify-between gap-3 bg-white">
@@ -544,7 +544,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                           {rec.email} · {rec.phone}
                         </p>
                         <p className="text-[11px] text-gray-400 mt-0.5">
-                          {rec.bankName} · {rec.accountEnding} · Zelle® Simulated
+                          {rec.bankName} · {rec.accountEnding} · Zelle®
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -570,7 +570,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                     </div>
                   ))}
                   {recipients.length === 0 && (
-                    <p className="p-6 text-xs text-gray-500 text-center">No demonstration recipients saved yet.</p>
+                    <p className="p-6 text-xs text-gray-500 text-center">No recipients saved yet.</p>
                   )}
                 </div>
               </div>
@@ -601,7 +601,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                 </div>
               ))}
               {transfers.length === 0 && (
-                <p className="p-8 text-xs text-gray-500 text-center">No simulated transfers recorded yet.</p>
+                <p className="p-8 text-xs text-gray-500 text-center">No transfers recorded yet.</p>
               )}
             </div>
           )}
