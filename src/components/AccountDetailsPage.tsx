@@ -57,7 +57,7 @@ export const AccountDetailsPage: React.FC<AccountDetailsPageProps> = ({
   if (loading) {
     return (
       <div className="bg-white rounded-xl p-8 text-center text-sm text-gray-500 shadow-xs">
-        Loading simulated account details...
+        Loading account details...
       </div>
     );
   }
@@ -87,7 +87,7 @@ export const AccountDetailsPage: React.FC<AccountDetailsPageProps> = ({
         >
           <ArrowLeft className="w-4 h-4" /> Back to Accounts
         </button>
-        <span className="text-xs text-gray-500">Simulated Account Details</span>
+        <span className="text-xs text-gray-500">Account Details</span>
       </div>
 
       {/* Account Summary Header */}
@@ -233,7 +233,7 @@ export const AccountDetailsPage: React.FC<AccountDetailsPageProps> = ({
                   {tx.merchantOrTitle}
                 </p>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  {formatDate(tx.occurredAt)} · {tx.category} · {tx.status} · Simulated
+                  {formatDate(tx.occurredAt)} · {tx.category} · {tx.status}
                 </p>
               </div>
               <div className="text-right shrink-0">
@@ -254,7 +254,7 @@ export const AccountDetailsPage: React.FC<AccountDetailsPageProps> = ({
 
           {filteredTransactions.length === 0 && (
             <div className="px-5 py-10 text-center text-sm text-gray-500">
-              No simulated transactions match your current filters.
+              No transactions match your current filters.
             </div>
           )}
         </div>
@@ -265,7 +265,7 @@ export const AccountDetailsPage: React.FC<AccountDetailsPageProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true">
           <div className="bg-white rounded-xl max-w-md w-full shadow-2xl overflow-hidden">
             <div className="bg-[#9E1B32] px-5 py-4 text-white flex items-center justify-between">
-              <h4 className="text-base font-bold">Simulated Transaction Details</h4>
+              <h4 className="text-base font-bold">Transaction Details</h4>
               <button
                 type="button"
                 onClick={() => setSelectedTx(null)}
@@ -309,9 +309,6 @@ export const AccountDetailsPage: React.FC<AccountDetailsPageProps> = ({
               <div className="pt-2 border-t border-gray-100 text-xs text-gray-600">
                 <p className="font-semibold text-gray-800">Description</p>
                 <p className="mt-0.5">{selectedTx.description}</p>
-                <p className="mt-2 text-[#9E1B32] font-medium">
-                  This record is part of an unofficial banking concept and is not affiliated with or endorsed by Bank of America. Account activity is simulated.
-                </p>
               </div>
             </div>
             <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex justify-end">
