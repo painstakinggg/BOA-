@@ -65,7 +65,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
                 Bank of America
               </h3>
               <span className="text-[11px] font-medium text-white/90 whitespace-nowrap">
-                Simulated Demo
+                
               </span>
             </div>
 
@@ -156,7 +156,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
               >
                 <Camera className="w-4 h-4 text-[#0167C2] mb-1.5" />
                 <p className="text-xs font-bold text-gray-900">Deposit Checks</p>
-                <p className="text-[11px] text-gray-500 mt-0.5">Simulated mobile capture</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">Mobile capture</p>
               </button>
 
               <button
@@ -166,7 +166,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
               >
                 <FileText className="w-4 h-4 text-[#0167C2] mb-1.5" />
                 <p className="text-xs font-bold text-gray-900">Statements</p>
-                <p className="text-[11px] text-gray-500 mt-0.5">Monthly demo summaries</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">Monthly summaries</p>
               </button>
             </div>
           </section>
@@ -176,7 +176,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
         <div className="lg:col-span-5 space-y-4">
           <section className="bg-white rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.06)] p-5">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-gray-900">Simulated Cash Position</h3>
+              <h3 className="text-sm font-bold text-gray-900">Cash Position</h3>
               <button
                 type="button"
                 onClick={() => onNavigate('dashboard')}
@@ -195,7 +195,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
 
           <section className="bg-white rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.06)] overflow-hidden">
             <div className="px-5 py-3.5 border-b border-[#EAECEF] flex items-center justify-between">
-              <h3 className="text-sm font-bold text-gray-900">Recent Simulated Activity</h3>
+              <h3 className="text-sm font-bold text-gray-900">Recent Activity</h3>
               <button
                 type="button"
                 onClick={() => onNavigate('transactions')}
@@ -226,7 +226,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
                 </div>
               ))}
               {recentTransactions.length === 0 && (
-                <p className="px-5 py-6 text-xs text-gray-500 text-center">No recent simulated transactions.</p>
+                <p className="px-5 py-6 text-xs text-gray-500 text-center">No recent transactions.</p>
               )}
             </div>
           </section>
