@@ -43,3 +43,6 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+
+      - name: Verify Pages Functions endpoints against local D1
+        run: npm run verify:endpoints
