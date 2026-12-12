@@ -107,7 +107,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
         </div>
 
         <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 text-[11px] text-gray-600">
-          Meridian Crest Bank · Simulated Banking Demo
+          Bank of America · Unofficial Banking Concept
         </div>
 
         <nav className="flex-1 overflow-y-auto divide-y divide-gray-100">
