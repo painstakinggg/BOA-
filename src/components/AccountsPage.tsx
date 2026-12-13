@@ -70,7 +70,10 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
             </div>
 
             <div className="divide-y divide-[#EAECEF]">
-              {accounts.map((account) => {
+              {[...accounts].sort((a, b) => {
+                const order = { Checking: 0, Savings: 1, 'Credit Card': 2 };
+                return (order[a.accountType as keyof typeof order] ?? 3) - (order[b.accountType as keyof typeof order] ?? 3);
+              }).map((account) => {
                 const displayBalance =
                   account.accountType === 'Credit Card'
                     ? account.currentBalance
