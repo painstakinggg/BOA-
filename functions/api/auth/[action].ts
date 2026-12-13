@@ -104,7 +104,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     }
     if (row.password_hash.includes(":")) {
       return errorJson(
-        "This account uses an older demonstration password format that cannot be checked on the new hosting platform. Use \"Forgot / Set Demo Password\" to create a new password, then sign in again.",
+        "This account uses an older password format that cannot be checked on the new hosting platform. Use \"Forgot / Set Password\" to create a new password, then sign in again.",
         409,
       );
     }
