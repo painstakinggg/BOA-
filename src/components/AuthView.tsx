@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, EyeOff, Lock, ShieldCheck, UserCheck, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, Lock, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 import { apiFetch, setAuthToken } from '../lib/api.ts';
 import type { UserProfile } from '../types/banking.ts';
 
@@ -46,23 +46,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
         .catch(() => setAdminConfigured(true));
     }
   }, [portal]);
-
-  const handleDemoCustomerSignIn = async () => {
-    setError(null);
-    setSuccessMsg(null);
-    setLoading(true);
-    try {
-      const res = await apiFetch<{ token: string; user: UserProfile }>('/auth/demo-customer', {
-        method: 'POST',
-      });
-      setAuthToken(res.token);
-      onAuthenticated(res.user);
-    } catch (err: any) {
-      setError(err?.message || 'Unable to open customer session.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleCustomerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,34 +219,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
             </div>
           </div>
 
-          <div className="flex items-center bg-gray-100 p-1 rounded-lg">
-            <button
-              type="button"
-              onClick={() => {
-                setPortal('customer');
-                setError(null);
-                setSuccessMsg(null);
-              }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                portal === 'customer' ? 'bg-white text-[#9E1B32] shadow-xs' : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              Customer Banking
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPortal('admin');
-                setError(null);
-                setSuccessMsg(null);
-              }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                portal === 'admin' ? 'bg-white text-[#9E1B32] shadow-xs' : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              Admin Console
-            </button>
-          </div>
         </div>
       </header>
 
@@ -299,34 +254,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
 
                 {customerMode === 'login' && (
                   <>
-                    <div className="bg-[#EFF4FA] border border-[#D4E3F5] rounded-lg p-3.5 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <p className="text-xs font-bold text-[#004A8F]">Customer Access</p>
-                          <p className="text-[11px] text-gray-600 mt-0.5">
-                            Explore the available Credit Card, Savings, and Checking accounts.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleDemoCustomerSignIn}
-                        disabled={loading}
-                        className="w-full py-2.5 px-4 bg-[#0167C2] hover:bg-[#00529B] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        <UserCheck className="w-4 h-4" />
-                        {loading ? 'Signing In...' : 'Continue as Customer'}
-                      </button>
-                    </div>
-
-                    <div className="relative flex py-1 items-center">
-                      <div className="grow border-t border-gray-200" />
-                      <span className="shrink mx-3 text-[11px] font-medium text-gray-400">
-                        Or sign in with your credentials
-                      </span>
-                      <div className="grow border-t border-gray-200" />
-                    </div>
-
                     <form onSubmit={handleCustomerSubmit} className="space-y-4">
                       <div>
                         <label htmlFor="cust-email" className="block text-xs font-semibold text-gray-700 mb-1">
