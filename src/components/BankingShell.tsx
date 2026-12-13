@@ -94,7 +94,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
                 type="button"
                 onClick={() => onNavigate('notifications')}
                 aria-label="Notifications"
-                className="md:hidden relative w-11 h-11 flex items-center justify-center text-[#173B57] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
+                className="md:hidden relative w-11 h-11 flex items-center justify-center text-[#9E1B32] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
               >
                 <Bell className="w-[22px] h-[22px] stroke-[1.7]" />
                 {unreadNotifications > 0 && (
@@ -109,7 +109,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
                 onClick={() => onNavigate('accounts')}
                 className="hidden md:flex items-center gap-2.5 text-left cursor-pointer whitespace-nowrap shrink-0"
               >
-                <span className="w-8 h-8 rounded-lg bg-[#173B57] text-white font-bold text-base flex items-center justify-center">
+                <span className="w-8 h-8 rounded-lg bg-[#9E1B32] text-white font-bold text-base flex items-center justify-center">
                   M
                 </span>
                 <span>
@@ -126,7 +126,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
                 type="button"
                 onClick={() => onNavigate('help')}
                 aria-label="Help and Support"
-                className="w-11 h-11 flex items-center justify-center text-[#173B57] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
+                className="w-11 h-11 flex items-center justify-center text-[#9E1B32] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
               >
                 <HelpCircle className="w-[24px] h-[24px] stroke-[1.6]" />
               </button>
@@ -138,7 +138,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
                 type="button"
                 onClick={() => onNavigate('notifications')}
                 aria-label="Notifications"
-                className="hidden md:flex relative w-10 h-10 items-center justify-center text-[#173B57] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
+                className="hidden md:flex relative w-10 h-10 items-center justify-center text-[#9E1B32] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
               >
                 <Bell className="w-[21px] h-[21px] stroke-[1.7]" />
                 {unreadNotifications > 0 && (
@@ -152,7 +152,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
                 type="button"
                 onClick={() => onNavigate('help')}
                 aria-label="Help and Support"
-                className="hidden md:flex w-10 h-10 items-center justify-center text-[#173B57] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
+                className="hidden md:flex w-10 h-10 items-center justify-center text-[#9E1B32] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
               >
                 <HelpCircle className="w-[21px] h-[21px] stroke-[1.7]" />
               </button>
@@ -161,7 +161,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
                 type="button"
                 onClick={() => onNavigate('cart')}
                 aria-label="Shopping Cart"
-                className="relative w-11 h-11 md:w-10 md:h-10 flex items-center justify-center text-[#173B57] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
+                className="relative w-11 h-11 md:w-10 md:h-10 flex items-center justify-center text-[#9E1B32] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
               >
                 <ShoppingCart className="w-[22px] h-[22px] stroke-[1.7]" />
                 {cartCount > 0 && (
@@ -176,7 +176,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
                 onClick={onSignOut}
                 aria-label="Sign Out"
                 title="Sign Out"
-                className="w-11 h-11 md:w-10 md:h-10 flex items-center justify-center text-[#173B57] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
+                className="w-11 h-11 md:w-10 md:h-10 flex items-center justify-center text-[#9E1B32] hover:bg-gray-50 rounded-full transition-colors cursor-pointer"
               >
                 <LogOut className="w-[22px] h-[22px] stroke-[1.7]" />
               </button>
@@ -190,7 +190,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
               onClick={() => onNavigate('accounts')}
               className={`py-2.5 text-center md:text-left text-[15px] font-medium transition-colors border-b-[2.5px] whitespace-nowrap cursor-pointer ${
                 isAccountsActive
-                  ? 'text-[#173B57] border-[#173B57] font-semibold'
+                  ? 'text-[#9E1B32] border-[#9E1B32] font-semibold'
                   : 'text-[#5C5E62] border-transparent hover:text-gray-900'
               }`}
             >
@@ -201,7 +201,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
               onClick={() => onNavigate('dashboard')}
               className={`py-2.5 text-center md:text-left text-[15px] font-medium transition-colors border-b-[2.5px] whitespace-nowrap cursor-pointer ${
                 isDashboardActive
-                  ? 'text-[#173B57] border-[#173B57] font-semibold'
+                  ? 'text-[#9E1B32] border-[#9E1B32] font-semibold'
                   : 'text-[#5C5E62] border-transparent hover:text-gray-900'
               }`}
             >
@@ -212,7 +212,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
               onClick={() => onNavigate('products')}
               className={`py-2.5 text-center md:text-left text-[15px] font-medium transition-colors border-b-[2.5px] whitespace-nowrap cursor-pointer ${
                 isProductsActive
-                  ? 'text-[#173B57] border-[#173B57] font-semibold'
+                  ? 'text-[#9E1B32] border-[#9E1B32] font-semibold'
                   : 'text-[#5C5E62] border-transparent hover:text-gray-900'
               }`}
             >
@@ -227,7 +227,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
         {/* Desktop & Tablet Sidebar Navigation */}
         <aside className="hidden md:flex md:flex-col md:w-56 lg:w-64 shrink-0">
           <div className="bg-white rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.05)] overflow-hidden sticky top-[120px]">
-            <div className="px-4 py-3.5 bg-gradient-to-r from-[#0B2033] to-[#173B57] text-white">
+            <div className="px-4 py-3.5 bg-gradient-to-r from-[#8F1629] to-[#9E1B32] text-white">
               <p className="text-sm font-bold">Hello, {user.greetingName}</p>
               <p className="text-[11px] text-white/85 truncate">{user.membershipTier}</p>
             </div>
