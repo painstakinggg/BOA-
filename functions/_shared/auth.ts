@@ -88,7 +88,7 @@ export async function requireSession(
   if (!row) {
     return {
       response: new Response(
-        JSON.stringify({ error: "Your demonstration session has expired. Please sign in again." }),
+        JSON.stringify({ error: "Your session has expired. Please sign in again." }),
         { status: 401, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } },
       ),
     };
