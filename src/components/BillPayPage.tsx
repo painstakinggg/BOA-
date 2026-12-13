@@ -20,6 +20,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
   const [amount, setAmount] = useState('');
   const [scheduledDate, setScheduledDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [memo, setMemo] = useState('');
+  const [transactionPin, setTransactionPin] = useState('');
   const [step, setStep] = useState<'form' | 'review' | 'done'>('form');
   const [confirmedPayment, setConfirmedPayment] = useState<any>(null);
 
@@ -96,6 +97,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
 
   const handleConfirmPayment = async () => {
     setError(null);
+    if (!/^\\d{6}$/.test(transactionPin)) { setError('Enter your 6-digit Transaction PIN to confirm this payment.'); return; }
     setLoading(true);
     try {
       const res = await apiFetch<{ payment: any }>('/bill-payments', {
@@ -106,9 +108,11 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
           amount: Number(amount),
           scheduledDate,
           memo: memo.trim(),
+          transactionPin,
         }),
       });
       setConfirmedPayment(res.payment);
+      setTransactionPin('');
       setStep('done');
       await loadData();
       onBalancesUpdated();
@@ -397,6 +401,10 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
                       <span className="text-gray-500">Amount</span>
                       <span className="font-bold text-lg tabular-nums text-black">{formatCurrency(Number(amount))}</span>
                     </div>
+                  </div>
+                  <div>
+                    <label htmlFor="bill-transaction-pin" className="block text-xs font-bold text-gray-700 mb-1">Transaction PIN</label>
+                    <input id="bill-transaction-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={6} pattern="[0-9]{6}" value={transactionPin} onChange={(e) => setTransactionPin(e.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="Enter 6-digit PIN" className="w-full max-w-xs px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg tracking-[0.35em]" />
                   </div>
                   <div className="flex items-center gap-3">
                     <button
