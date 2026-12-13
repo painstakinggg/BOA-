@@ -210,7 +210,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
           <div className="flex items-center gap-3">
             <Shield className="w-6 h-6 text-blue-200 shrink-0" />
             <div>
-              <h1 className="text-base font-bold leading-tight">Meridian Commercial Bank — Admin Console</h1>
+              <h1 className="text-base font-bold leading-tight">BOA TREASURY — Admin Console</h1>
               <p className="text-[11px] text-blue-200 leading-tight">
                 Protected RBAC Operations · Signed in as {adminUser.email}
               </p>
@@ -283,7 +283,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
                   {formatCurrency(stats.totalSimulatedDeposits)}
                 </p>
               </div>
-              <div className="bg-white rounded-xl p-4 shadow-xs border-t-[3px] border-[#9E1B32]">
+              <div className="bg-white rounded-xl p-4 shadow-xs border-t-[3px] border-[#173B57]">
                 <p className="text-xs text-gray-500">Audit Log Entries</p>
                 <p className="text-2xl font-bold text-black tabular-nums mt-1">{stats.auditCount}</p>
               </div>
