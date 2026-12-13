@@ -409,8 +409,8 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                     <p className="text-gray-600 mt-1">After submitting a request, visit your account activity to review its status and any balance or transaction-history updates.</p>
                   </div>
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <p className="font-bold text-gray-900">How do I access the Administrator Console?</p>
-                    <p className="text-gray-600 mt-1">Sign out and choose the Admin Console tab on the sign-in screen. Administrator routes are protected by role-based access control.</p>
+                    <p className="font-bold text-gray-900">How can I get help with my account?</p>
+                    <p className="text-gray-600 mt-1">Visit Help & Support, select the topic related to your question, describe the issue, and submit a support inquiry.</p>
                   </div>
                 </div>
               </div>
