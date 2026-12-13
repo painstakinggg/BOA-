@@ -30,7 +30,7 @@ writeFileSync(varsFile, "ADMIN_DEMO_PASSCODE=" + ["local", "test", "only"].join(
 const base = `http://127.0.0.1:${port}`;
 const child = spawn(
   process.execPath,
-  ["node_modules/wrangler/bin/wrangler.js", "pages", "dev", "dist", "--local", "--ip", "127.0.0.1", "--port", String(port)],
+  ["node_modules/wrangler/bin/wrangler.js", "pages", "dev", "dist", "--local", "--branch", "meridian-account-page", "--ip", "127.0.0.1", "--port", String(port)],
   { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ADMIN_DEMO_PASSCODE: process.env.BOA_TEST_ADMIN_PASSCODE || "local-test-only" } },
 );
 let serverOutput = "";
