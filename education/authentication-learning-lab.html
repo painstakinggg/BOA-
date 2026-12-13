@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Authentication Learning Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#09111f;--panel:#111d30;--line:#263750;--text:#edf4ff;--muted:#9aabc2;--accent:#76a9ff;--good:#8be0b0;--bad:#ff9a9a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1b3558 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:min(100%,480px)}.notice{border:1px solid #6c5527;background:#2b2416;color:#f8dca0;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:18px}
+.card{background:linear-gradient(155deg,#15243a,#101a2b);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 24px 70px #0007}
+.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}h1{font-size:25px;margin:8px 0 4px}p{color:var(--muted);margin:0 0 22px}
+label{display:block;font-size:13px;color:#c8d5e7;margin:14px 0 6px}input{width:100%;background:#0b1525;border:1px solid #30445f;border-radius:9px;color:var(--text);padding:12px;font:inherit;outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #76a9ff22}
+button{border:0;border-radius:9px;padding:12px 15px;font:700 14px system-ui;cursor:pointer}.primary{background:var(--accent);color:#081326;width:100%;margin-top:18px}.secondary{background:#1b2b43;color:#dce9fb;border:1px solid #334b6a}.link{background:none;color:var(--accent);padding:8px 0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row button{flex:1}.status{margin-top:14px;min-height:22px;font-size:13px}.success{color:var(--good)}.error{color:var(--bad)}.divider{height:1px;background:var(--line);margin:22px 0}.hidden{display:none}.pill{display:inline-block;border:1px solid #3a587d;color:#bcd5fa;border-radius:999px;padding:3px 9px;font-size:11px}.code{font:800 24px ui-monospace,monospace;letter-spacing:.2em;color:#fff;background:#0b1525;border:1px dashed #55749b;border-radius:10px;text-align:center;padding:12px;margin:12px 0}.small{font-size:12px;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="notice"><strong>Educational simulation only.</strong> This isolated learning page does not connect to a bank, collect real customer credentials, send email, or access an account database. Use only the sample account shown below.</div>
+  <section class="card">
+    <div class="eyebrow">Security fundamentals · Practice environment</div>
+    <h1>Authentication Learning Lab</h1>
+    <p>Explore sign-in, session handling, password changes and a simulated password-reset flow.</p>
+
+    <section id="signedOut">
+      <span class="pill">Sample account</span>
+      <div class="small">Email: learner@example.test<br>Password: LearnOnly!246</div>
+      <label for="email">Sample email</label><input id="email" type="email" autocomplete="off" value="learner@example.test">
+      <label for="password">Password</label><input id="password" type="password" autocomplete="new-password" placeholder="Enter sample password">
+      <button class="primary" id="signIn">Sign in to practice</button>
+      <div class="row"><button class="link" id="showReset">Forgot password?</button></div>
+      <div id="loginStatus" class="status" aria-live="polite"></div>
+    </section>
+
+    <section id="signedIn" class="hidden">
+      <span class="pill">Simulated session active</span>
+      <h2 style="font-size:19px;margin:14px 0 4px">Welcome, Learner</h2>
+      <p>You are signed in to this browser-only practice session.</p>
+      <div class="divider"></div>
+      <h3 style="font-size:16px;margin:0">Change password</h3>
+      <label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="off">
+      <label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="off">
+      <label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" autocomplete="off">
+      <button class="primary" id="changePassword">Update sample password</button>
+      <div id="changeStatus" class="status" aria-live="polite"></div>
+      <div class="divider"></div>
+      <button class="secondary" id="signOut" style="width:100%">Sign out</button>
+    </section>
+
+    <section id="resetPanel" class="hidden">
+      <div class="divider"></div>
+      <h3 style="font-size:17px;margin:0">Simulated password recovery</h3>
+      <p>This practice flow generates a code on this page. No email is sent.</p>
+      <label for="resetEmail">Sample email</label><input id="resetEmail" type="email" value="learner@example.test" autocomplete="off">
+      <button class="secondary" id="generateCode" style="width:100%;margin-top:14px">Generate practice code</button>
+      <div id="codeArea" class="hidden"><div class="small">Your simulated inbox code (valid for 5 minutes):</div><div class="code" id="resetCode"></div>
+      <label for="enteredCode">Enter code</label><input id="enteredCode" inputmode="numeric" maxlength="6" autocomplete="off">
+      <label for="resetNewPassword">New password</label><input id="resetNewPassword" type="password" autocomplete="off">
+      <button class="primary" id="completeReset">Reset sample password</button></div>
+      <div id="resetStatus" class="status" aria-live="polite"></div>
+      <button class="link" id="hideReset">Back to sign in</button>
+    </section>
+  </section>
+  <div class="small" style="text-align:center">All state is held in memory and resets when this page is reloaded. Never enter a real password.</div>
+</main>
+<script>
+(() => {
+  const SAMPLE_EMAIL = "learner@example.test";
+  let samplePassword = "LearnOnly!246";
+  let signedIn = false, attempts = 0, lockedUntil = 0, reset = null;
+  const $ = id => document.getElementById(id);
+  const status = (id, message, ok=false) => { $(id).textContent = message; $(id).className = "status " + (ok ? "success" : "error"); };
+  const validPassword = value => value.length >= 10 && /[A-Za-z]/.test(value) && /[0-9]/.test(value);
+  function showSession(active) {
+    signedIn = active;
+    $("signedOut").classList.toggle("hidden", active);
+    $("signedIn").classList.toggle("hidden", !active);
+    $("resetPanel").classList.add("hidden");
+    if (!active) { $("password").value = ""; $("currentPassword").value = ""; }
+  }
+  $("signIn").addEventListener("click", () => {
+    if (Date.now() < lockedUntil) return status("loginStatus", "Practice lockout active. Wait a moment and try again.");
+    const email = $("email").value.trim().toLowerCase(), password = $("password").value;
+    if (email === SAMPLE_EMAIL && password === samplePassword) {
+      attempts = 0; showSession(true); status("loginStatus", ""); return;
+    }
+    attempts++;
+    if (attempts >= 5) { lockedUntil = Date.now() + 60000; attempts = 0; }
+    status("loginStatus", "Sample credentials did not match. Try the sample account shown above.");
+  });
+  $("signOut").addEventListener("click", () => showSession(false));
+  $("changePassword").addEventListener("click", () => {
+    const current = $("currentPassword").value, next = $("newPassword").value, confirm = $("confirmPassword").value;
+    if (current !== samplePassword) return status("changeStatus", "Current sample password is incorrect.");
+    if (!validPassword(next)) return status("changeStatus", "Use at least 10 characters, including letters and numbers.");
+    if (next !== confirm) return status("changeStatus", "The new password entries do not match.");
+    samplePassword = next;
+    $("currentPassword").value = $("newPassword").value = $("confirmPassword").value = "";
+    status("changeStatus", "Sample password updated for this page session.", true);
+  });
+  $("showReset").addEventListener("click", () => { $("resetPanel").classList.remove("hidden"); $("resetEmail").value = $("email").value; });
+  $("hideReset").addEventListener("click", () => $("resetPanel").classList.add("hidden"));
+  $("generateCode").addEventListener("click", () => {
+    if ($("resetEmail").value.trim().toLowerCase() !== SAMPLE_EMAIL) return status("resetStatus", "Use the sample email shown on this page.");
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    reset = { code, expires: Date.now() + 5 * 60 * 1000 };
+    $("resetCode").textContent = code; $("codeArea").classList.remove("hidden");
+    status("resetStatus", "Practice code generated. It is displayed here only.", true);
+  });
+  $("completeReset").addEventListener("click", () => {
+    if (!reset || Date.now() > reset.expires) return status("resetStatus", "The practice code is missing or expired. Generate another one.");
+    if ($("enteredCode").value.trim() !== reset.code) return status("resetStatus", "That practice code is incorrect.");
+    const next = $("resetNewPassword").value;
+    if (!validPassword(next)) return status("resetStatus", "Use at least 10 characters, including letters and numbers.");
+    samplePassword = next; reset = null; $("codeArea").classList.add("hidden");
+    $("enteredCode").value = $("resetNewPassword").value = "";
+    $("password").value = ""; $("email").value = SAMPLE_EMAIL;
+    $("resetPanel").classList.add("hidden");
+    status("loginStatus", "Sample password reset. Sign in with your new practice password.", true);
+  });
+})();
+</script>
+</body>
+</html>
