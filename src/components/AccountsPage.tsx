@@ -60,7 +60,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
 
           {/* Primary Bank Account Card */}
           <section className="bg-white rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.07)] overflow-hidden">
-            <div className="bg-gradient-to-r from-[#12304A] via-[#174B67] to-[#207C80] px-5 py-3.5 flex items-center justify-between gap-3">
+            <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-5 py-3.5 flex items-center justify-between gap-3">
               <h3 className="text-[20px] font-medium text-white tracking-tight">
                 Meridian Commercial Bank
               </h3>
@@ -138,7 +138,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
                 className="p-3 rounded-lg border border-gray-200 hover:border-[#0167C2] hover:bg-[#F5F9FF] text-left transition-colors cursor-pointer"
               >
                 <ArrowLeftRight className="w-4 h-4 text-[#0167C2] mb-1.5" />
-                <p className="text-xs font-bold text-gray-900">Transfers</p>
+                <p className="text-xs font-bold text-gray-900">Transfer | Zelle®</p>
                 <p className="text-[11px] text-gray-500 mt-0.5">Move funds or pay peers</p>
               </button>
 
