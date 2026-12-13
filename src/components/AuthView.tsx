@@ -264,7 +264,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                           type="text"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="customer@example.com"
+                          placeholder="Enter email address or username"
                           className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0167C2]/30 focus:border-[#0167C2]"
                         />
                       </div>
