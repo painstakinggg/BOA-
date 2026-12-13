@@ -120,7 +120,7 @@ function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): voi
     .get(tokenHash) as any;
 
   if (!row) {
-    res.status(401).json({ error: 'Your demonstration session has expired. Please sign in again.' });
+    res.status(401).json({ error: 'Your session has expired. Please sign in again.' });
     return;
   }
   if (new Date(row.expires_at).getTime() < Date.now()) {
@@ -199,7 +199,7 @@ export function createApiRouter(): express.Router {
       .get('customer@meridiancrest.demo') as any;
 
     if (!row) {
-      res.status(500).json({ error: 'Demo customer profile is unavailable.' });
+      res.status(500).json({ error: 'Customer profile is unavailable.' });
       return;
     }
 
@@ -219,7 +219,7 @@ export function createApiRouter(): express.Router {
 
     const row = db
       .prepare(
-        `SELECT u.*, r.name as role_name FROM users u JOIN roles r ON u.role_id = r.id WHERE (LOWER(u.email) = ? OR LOWER(u.username) = ?) AND r.name = 'customer'`
+        `SELECT u.*, r.name as role_name FROM users u JOIN roles r ON u.role_id = r.id WHERE (LOWER(TRIM(u.email)) = ? OR LOWER(TRIM(u.username)) = ?) AND r.name = 'customer'`
       )
       .get(email, email) as any;
 
@@ -321,7 +321,7 @@ export function createApiRouter(): express.Router {
     }
     const row = db
       .prepare(
-        `SELECT u.id, u.email FROM users u JOIN roles r ON u.role_id = r.id WHERE (LOWER(u.email) = ? OR LOWER(u.username) = ?) AND r.name = 'customer'`
+        `SELECT u.id, u.email FROM users u JOIN roles r ON u.role_id = r.id WHERE (LOWER(TRIM(u.email)) = ? OR LOWER(TRIM(u.username)) = ?) AND r.name = 'customer'`
       )
       .get(email, email) as { id: number; email: string } | undefined;
 
@@ -356,7 +356,7 @@ export function createApiRouter(): express.Router {
 
     const user = db
       .prepare(
-        `SELECT u.id, u.email FROM users u JOIN roles r ON u.role_id = r.id WHERE (LOWER(u.email) = ? OR LOWER(u.username) = ?) AND r.name = 'customer'`
+        `SELECT u.id, u.email FROM users u JOIN roles r ON u.role_id = r.id WHERE (LOWER(TRIM(u.email)) = ? OR LOWER(TRIM(u.username)) = ?) AND r.name = 'customer'`
       )
       .get(email, email) as { id: number; email: string } | undefined;
 
@@ -454,7 +454,7 @@ export function createApiRouter(): express.Router {
 
     const adminRow = db
       .prepare(
-        `SELECT u.*, r.name as role_name FROM users u JOIN roles r ON u.role_id = r.id WHERE r.name = 'admin' AND (LOWER(u.email) = ? OR LOWER(u.username) = ?)`
+        `SELECT u.*, r.name as role_name FROM users u JOIN roles r ON u.role_id = r.id WHERE r.name = 'admin' AND (LOWER(TRIM(u.email)) = ? OR LOWER(TRIM(u.username)) = ?)`
       )
       .get(identifier, identifier) as any;
 
