@@ -224,19 +224,19 @@ export function createApiRouter(): express.Router {
       .get(email, email) as any;
 
     if (!row) {
-      res.status(401).json({ error: 'Invalid demonstration customer credentials.' });
+      res.status(401).json({ error: 'Invalid customer credentials.' });
       return;
     }
 
     if (!row.password_hash) {
       res.status(400).json({
-        error: 'This demonstration profile does not have a custom password yet. Use "Continue as Demo Customer" or set one via "Forgot / Set Demo Password".',
+        error: 'This customer profile does not have a password set yet. Use "Forgot / Set Password" to create one.',
       });
       return;
     }
 
     if (!verifyPassword(password, row.password_hash)) {
-      res.status(401).json({ error: 'Incorrect password for this demonstration account.' });
+      res.status(401).json({ error: 'Incorrect password.' });
       return;
     }
 
@@ -255,17 +255,17 @@ export function createApiRouter(): express.Router {
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      res.status(400).json({ error: 'Please provide a valid demonstration email address.' });
+      res.status(400).json({ error: 'Please provide a valid email address.' });
       return;
     }
     if (password.length < 8) {
-      res.status(400).json({ error: 'Demonstration password must be at least 8 characters.' });
+      res.status(400).json({ error: 'Password must be at least 8 characters.' });
       return;
     }
 
     const existing = db.prepare('SELECT id FROM users WHERE LOWER(email) = ?').get(email);
     if (existing) {
-      res.status(409).json({ error: 'An account with that demonstration email already exists.' });
+      res.status(409).json({ error: 'An account with that email address already exists.' });
       return;
     }
 
@@ -316,7 +316,7 @@ export function createApiRouter(): express.Router {
   router.post('/auth/request-reset', (req, res) => {
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     if (!email) {
-      res.status(400).json({ error: 'Please enter your demonstration email or username.' });
+      res.status(400).json({ error: 'Please enter your email address or username.' });
       return;
     }
     const row = db
@@ -326,7 +326,7 @@ export function createApiRouter(): express.Router {
       .get(email, email) as { id: number; email: string } | undefined;
 
     if (!row) {
-      res.status(404).json({ error: 'No demonstration customer profile matches that email or username.' });
+      res.status(404).json({ error: 'No customer account matches that email address or username.' });
       return;
     }
 
@@ -372,7 +372,7 @@ export function createApiRouter(): express.Router {
       .get(user.id, code) as any;
 
     if (!resetRow || new Date(resetRow.expires_at).getTime() < Date.now()) {
-      res.status(400).json({ error: 'Invalid or expired simulated reset code.' });
+      res.status(400).json({ error: 'Invalid or expired reset code.' });
       return;
     }
 
@@ -387,7 +387,7 @@ export function createApiRouter(): express.Router {
     })();
 
     writeAuditLog(user.id, user.email, 'customer', 'PASSWORD_RESET', 'user', String(user.id), 'Demonstration password updated via reset flow');
-    res.json({ message: 'Demonstration password updated. You can now sign in with your email and new password.' });
+    res.json({ message: 'Password updated. You can now sign in with your email address and new password.' });
   });
 
   router.get('/auth/admin-status', (_req, res) => {
