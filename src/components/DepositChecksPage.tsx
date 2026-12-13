@@ -309,10 +309,6 @@ export const DepositChecksPage: React.FC<DepositChecksPageProps> = ({
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-gray-500">
-                    This preview does not process real checks or clear real funds.
-                  </p>
-
                   <div className="flex items-center gap-3">
                     <button
                       type="submit"
