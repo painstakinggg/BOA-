@@ -214,9 +214,6 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
               Manage billers, payees, and payment statuses
             </p>
           </div>
-          <span className="text-[11px] bg-white/15 px-2.5 py-1 rounded text-white">
-            Preview Payments
-          </span>
         </div>
 
         <div className="flex overflow-x-auto border-b border-gray-200 bg-gray-50 px-3 gap-1">
@@ -523,7 +520,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
                         onChange={(e) => setBillerAutoPay(e.target.checked)}
                         className="rounded border-gray-300"
                       />
-                      Auto-Pay Preview Enabled
+                      Auto-Pay Enabled
                     </label>
                     <input
                       type="number"
