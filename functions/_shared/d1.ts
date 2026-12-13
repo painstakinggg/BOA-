@@ -22,6 +22,7 @@ export interface Env {
   GEMINI_API_KEY?: string;
   APP_URL?: string;
   BREVO_API_KEY?: string;
+  CF_PAGES_BRANCH?: string;
 }
 
 export async function first<T>(
