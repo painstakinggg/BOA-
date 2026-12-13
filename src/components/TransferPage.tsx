@@ -365,10 +365,6 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-gray-500">
-                    This preview updates the balances shown here only. No real funds move and no external bank or Zelle® network is contacted.
-                  </p>
-
                   <div className="pt-1 flex items-center gap-3">
                     <button
                       type="submit"
