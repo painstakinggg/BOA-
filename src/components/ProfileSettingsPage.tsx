@@ -307,6 +307,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
           )}
 
           {section === 'settings' && (
+            <>
             <div className="max-w-2xl space-y-4">
               <div className="rounded-xl border border-gray-200 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
@@ -404,6 +405,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                 {saving ? 'Saving Preferences...' : 'Save Preferences'}
               </button>
             </form>
+            </>
           )}
 
           {section === 'statements' && (
