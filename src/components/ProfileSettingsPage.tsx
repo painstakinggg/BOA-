@@ -411,7 +411,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
           {section === 'statements' && (
             <div className="space-y-4">
               <p className="text-xs text-gray-600">
-                View monthly statements and closing summaries for your accounts.
+                Review current-month account summaries calculated from your account balances and recorded transactions.
               </p>
               <div className="divide-y divide-gray-200 border border-gray-200 rounded-xl overflow-hidden">
                 {statements.map((st) => (
