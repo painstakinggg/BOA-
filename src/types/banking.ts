@@ -54,6 +54,8 @@ export interface TransactionRecord {
   id: number;
   accountId: number;
   accountNickname?: string;
+  recipientName?: string;
+  accountMaskedNumber?: string;
   userId: number;
   txType: string;
   category: string;
