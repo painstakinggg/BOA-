@@ -498,9 +498,6 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                 <span className="text-gray-900 font-bold pt-2 border-t border-gray-100">Closing Balance</span>
                 <span className="text-right font-bold text-black tabular-nums pt-2 border-t border-gray-100">{formatCurrency(viewingStatement.closingBalance)}</span>
               </div>
-              <p className="text-[11px] text-gray-500 pt-2">
-                This account summary is provided for reference and is not an official bank statement.
-              </p>
             </div>
             <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
               <button
