@@ -21,6 +21,7 @@ export interface Env {
   ADMIN_DEMO_PASSCODE?: string;
   GEMINI_API_KEY?: string;
   APP_URL?: string;
+  RESEND_API_KEY?: string;
 }
 
 export async function first<T>(
