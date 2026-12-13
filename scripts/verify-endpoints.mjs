@@ -240,7 +240,11 @@ try {
   const newPassword = await request("/api/auth/login", {
     method: "POST", body: { email: "ci.customer@example.demo", password: "Updated-Test-Pass-2026!" },
   });
-  assert.equal(newPassword.status, 200);
+  assert.equal(newPassword.status, 503, "valid password login should require Resend email configuration");
+  const invalidOtp = await request("/api/auth/verify-login-otp", {
+  method: "POST", body: { challengeToken: "invalid-challenge-token", code: "123456" },
+  });
+  assert.equal(invalidOtp.status, 400, "invalid login OTP challenge must be rejected");
   const logout = await request("/api/auth/logout", { method: "POST", token: registeredToken, body: {} });
   assert.equal(logout.status, 200);
   const revokedSession = await request("/api/auth/me", { token: registeredToken });
