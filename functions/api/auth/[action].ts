@@ -155,7 +155,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
         "UPDATE accounts SET available_balance = 1500000, current_balance = 1500000 WHERE user_id = ? AND account_type = 'Checking'",
       ).bind(row.id),
       env.DB.prepare(
-        "UPDATE accounts SET available_balance = 0, current_balance = 0 WHERE user_id = ? AND account_type = 'Savings'",
+        "UPDATE accounts SET available_balance = 0, current_balance = 0 WHERE user_id = ? AND account_type IN ('Savings', 'Credit Card')",
       ).bind(row.id),
     ]);
 
