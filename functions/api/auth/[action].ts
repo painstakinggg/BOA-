@@ -8,12 +8,14 @@ import {
 } from "../../_shared/auth";
 import { enforceAuthRateLimit } from "../../_shared/rate-limit";
 import {
+  generateSessionToken,
   hashPassword,
   hashSessionToken,
   sha256Hex,
   verifyPassword,
   verifyPlainPasscodeTimingSafe,
 } from "../../_shared/crypto";
+import { sendVerificationEmail } from "../../_shared/email";
 
 interface UserRow {
   id: number;
@@ -24,10 +26,41 @@ interface UserRow {
   [key: string]: unknown;
 }
 
+interface LoginChallengeRow {
+  challenge_hash: string;
+  user_id: number;
+  code_hash: string;
+  attempts: number;
+  resend_available_at: string;
+  expires_at: string;
+}
+
 interface ActionContext {
   request: Request;
   env: Env;
   params: { action: string };
+}
+
+const OTP_TTL_MS = 10 * 60 * 1000;
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+const MAX_OTP_ATTEMPTS = 5;
+
+function generateSixDigitOtp(): string {
+  const maxUnbiased = Math.floor(0xffffffff / 1_000_000) * 1_000_000;
+  const buf = new Uint32Array(1);
+  while (true) {
+    crypto.getRandomValues(buf);
+    if (buf[0] < maxUnbiased) {
+      return String(buf[0] % 1_000_000).padStart(6, "0");
+    }
+  }
+}
+
+function maskEmail(email: string): string {
+  const [local, domain] = email.split("@");
+  if (!local || !domain) return email;
+  const visible = local.slice(0, Math.min(2, local.length));
+  return `${visible}***@${domain}`;
 }
 
 async function findUserByIdentifier(env: Env, identifier: string, role: "customer" | "admin") {
@@ -46,6 +79,8 @@ export async function onRequest(context: ActionContext): Promise<Response> {
 
   const rateLimitPolicies: Record<string, { limit: number; windowSeconds: number }> = {
     login: { limit: 8, windowSeconds: 15 * 60 },
+    "verify-login-otp": { limit: 10, windowSeconds: 15 * 60 },
+    "resend-login-otp": { limit: 5, windowSeconds: 15 * 60 },
     "admin-login": { limit: 5, windowSeconds: 15 * 60 },
     register: { limit: 5, windowSeconds: 60 * 60 },
     "request-reset": { limit: 3, windowSeconds: 60 * 60 },
@@ -75,7 +110,6 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   if (action === "demo-customer" && request.method === "POST") {
     const row = await findUserByIdentifier(env, "customer@meridiancrest.demo", "customer");
     if (!row) return errorJson("Customer profile is unavailable.", 500);
-
     const token = await createSession(env, row.id, "customer");
     await writeAuditLog(
       env, row.id, row.email, "customer", "DEMO_CUSTOMER_LOGIN",
@@ -88,6 +122,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     let body: { email?: unknown; password?: unknown };
     try { body = await readJson<{ email?: unknown; password?: unknown }>(request); }
     catch { return errorJson("Invalid JSON request body.", 400); }
+
     const identifier = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
     if (!identifier || !password) {
@@ -112,18 +147,205 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       return errorJson("Incorrect password.", 401);
     }
 
+    if (!env.RESEND_API_KEY?.trim()) {
+      return errorJson("Email verification delivery is not configured on this environment.", 503);
+    }
+
+    const code = generateSixDigitOtp();
+    const challengeToken = generateSessionToken();
+    const challengeHash = await sha256Hex(challengeToken);
+    const codeHash = await sha256Hex(`${challengeToken}:${code}`);
+    const now = Date.now();
+    const createdAt = new Date(now).toISOString();
+    const resendAvailableAt = new Date(now + OTP_RESEND_COOLDOWN_MS).toISOString();
+    const expiresAt = new Date(now + OTP_TTL_MS).toISOString();
+
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM login_challenges WHERE user_id = ?").bind(row.id),
+      env.DB.prepare(
+        `INSERT INTO login_challenges
+          (challenge_hash, user_id, code_hash, attempts, resend_available_at, expires_at, created_at)
+         VALUES (?, ?, ?, 0, ?, ?, ?)`,
+      ).bind(challengeHash, row.id, codeHash, resendAvailableAt, expiresAt, createdAt),
+    ]);
+
+    try {
+      await sendVerificationEmail(env, {
+        to: row.email,
+        code,
+        expiresInMinutes: 10,
+      });
+    } catch (err) {
+      await run(env.DB, "DELETE FROM login_challenges WHERE challenge_hash = ?", [challengeHash]);
+      const message = err instanceof Error ? err.message : "Failed to send verification code.";
+      return errorJson(message, 502);
+    }
+
+    return json({
+      requiresOtp: true,
+      challengeToken,
+      maskedEmail: maskEmail(row.email),
+      expiresInSeconds: 600,
+      cooldownSeconds: 60,
+    });
+  }
+
+  if (action === "verify-login-otp" && request.method === "POST") {
+    let body: { challengeToken?: unknown; code?: unknown };
+    try { body = await readJson<{ challengeToken?: unknown; code?: unknown }>(request); }
+    catch { return errorJson("Invalid JSON request body.", 400); }
+
+    const challengeToken = typeof body.challengeToken === "string" ? body.challengeToken.trim() : "";
+    const code = typeof body.code === "string" ? body.code.trim() : "";
+
+    if (!challengeToken || !/^\d{6}$/.test(code)) {
+      return errorJson("Please enter the 6-digit verification code.", 400);
+    }
+
+    const challengeHash = await sha256Hex(challengeToken);
+    const challenge = await first<LoginChallengeRow>(
+      env.DB,
+      "SELECT * FROM login_challenges WHERE challenge_hash = ?",
+      [challengeHash],
+    );
+
+    if (!challenge || new Date(challenge.expires_at).getTime() <= Date.now()) {
+      if (challenge) {
+        await run(env.DB, "DELETE FROM login_challenges WHERE challenge_hash = ?", [challengeHash]);
+      }
+      return errorJson("Verification code has expired. Please sign in again.", 400);
+    }
+
+    const candidateHash = await sha256Hex(`${challengeToken}:${code}`);
+    const valid = await verifyPlainPasscodeTimingSafe(candidateHash, challenge.code_hash);
+
+    if (!valid) {
+      const nextAttempts = Number(challenge.attempts) + 1;
+      if (nextAttempts >= MAX_OTP_ATTEMPTS) {
+        await run(env.DB, "DELETE FROM login_challenges WHERE challenge_hash = ?", [challengeHash]);
+        return errorJson("Too many incorrect verification attempts. Please sign in again.", 429);
+      }
+
+      await run(
+        env.DB,
+        "UPDATE login_challenges SET attempts = ? WHERE challenge_hash = ?",
+        [nextAttempts, challengeHash],
+      );
+      return json(
+        {
+          error: "Incorrect verification code.",
+          attemptsRemaining: MAX_OTP_ATTEMPTS - nextAttempts,
+        },
+        401,
+      );
+    }
+
+    const consumed = await run(
+      env.DB,
+      "DELETE FROM login_challenges WHERE challenge_hash = ? AND code_hash = ?",
+      [challengeHash, challenge.code_hash],
+    );
+    if (Number(consumed.meta?.changes ?? 0) !== 1) {
+      return errorJson("Verification code has already been used. Please sign in again.", 400);
+    }
+
+    const row = await first<UserRow>(
+      env.DB,
+      `SELECT u.*, r.name AS role_name
+       FROM users u JOIN roles r ON u.role_id = r.id WHERE u.id = ?`,
+      [challenge.user_id],
+    );
+    if (!row) return errorJson("Customer profile could not be loaded.", 404);
+
     const token = await createSession(env, row.id, "customer");
     await writeAuditLog(
       env, row.id, row.email, "customer", "CUSTOMER_LOGIN",
-      "user", String(row.id), "Customer signed in with password",
+      "user", String(row.id), "Customer signed in with password and email verification code",
     );
     return json({ token, user: formatUserRow(row) });
+  }
+
+  if (action === "resend-login-otp" && request.method === "POST") {
+    if (!env.RESEND_API_KEY?.trim()) {
+      return errorJson("Email verification delivery is not configured on this environment.", 503);
+    }
+
+    let body: { challengeToken?: unknown };
+    try { body = await readJson<{ challengeToken?: unknown }>(request); }
+    catch { return errorJson("Invalid JSON request body.", 400); }
+
+    const challengeToken = typeof body.challengeToken === "string" ? body.challengeToken.trim() : "";
+    if (!challengeToken) {
+      return errorJson("Pending sign-in session is missing. Please sign in again.", 400);
+    }
+
+    const challengeHash = await sha256Hex(challengeToken);
+    const challenge = await first<LoginChallengeRow>(
+      env.DB,
+      "SELECT * FROM login_challenges WHERE challenge_hash = ?",
+      [challengeHash],
+    );
+
+    if (!challenge || new Date(challenge.expires_at).getTime() <= Date.now()) {
+      if (challenge) {
+        await run(env.DB, "DELETE FROM login_challenges WHERE challenge_hash = ?", [challengeHash]);
+      }
+      return errorJson("Verification session has expired. Please sign in again.", 400);
+    }
+
+    const cooldownRemainingMs = new Date(challenge.resend_available_at).getTime() - Date.now();
+    if (cooldownRemainingMs > 0) {
+      const retryAfterSeconds = Math.ceil(cooldownRemainingMs / 1000);
+      return json(
+        {
+          error: `Please wait ${retryAfterSeconds}s before requesting another code.`,
+          retryAfterSeconds,
+        },
+        429,
+        { "Retry-After": String(retryAfterSeconds) },
+      );
+    }
+
+    const user = await first<{ id: number; email: string }>(
+      env.DB,
+      "SELECT id, email FROM users WHERE id = ?",
+      [challenge.user_id],
+    );
+    if (!user) return errorJson("Customer profile could not be found.", 404);
+
+    const code = generateSixDigitOtp();
+    const codeHash = await sha256Hex(`${challengeToken}:${code}`);
+    const now = Date.now();
+    const resendAvailableAt = new Date(now + OTP_RESEND_COOLDOWN_MS).toISOString();
+    const expiresAt = new Date(now + OTP_TTL_MS).toISOString();
+
+    await run(
+      env.DB,
+      `UPDATE login_challenges
+       SET code_hash = ?, attempts = 0, resend_available_at = ?, expires_at = ?
+       WHERE challenge_hash = ?`,
+      [codeHash, resendAvailableAt, expiresAt, challengeHash],
+    );
+
+    try {
+      await sendVerificationEmail(env, {
+        to: user.email,
+        code,
+        expiresInMinutes: 10,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to resend verification code.";
+      return errorJson(message, 502);
+    }
+
+    return json({ ok: true, cooldownSeconds: 60, expiresInSeconds: 600 });
   }
 
   if (action === "register" && request.method === "POST") {
     let body: { fullName?: unknown; email?: unknown; password?: unknown };
     try { body = await readJson<{ fullName?: unknown; email?: unknown; password?: unknown }>(request); }
     catch { return errorJson("Invalid JSON request body.", 400); }
+
     const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
@@ -210,6 +432,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     let body: { email?: unknown; password?: unknown };
     try { body = await readJson<{ email?: unknown; password?: unknown }>(request); }
     catch { return errorJson("Invalid JSON request body.", 400); }
+
     const identifier = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
     if (!identifier || !password) {
@@ -265,7 +488,6 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     if (!row) return errorJson("Authenticated user profile is unavailable.", 404);
     return json({ user: formatUserRow(row) });
   }
-
 
   if (action === "request-reset" && request.method === "POST") {
     let body: { email?: unknown };
