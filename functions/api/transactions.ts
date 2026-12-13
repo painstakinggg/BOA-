@@ -6,7 +6,7 @@ interface TransactionRow {
   recipient_name: string; account_masked_number: string;
   id: number; account_id: number; account_nickname?: string; user_id: number;
   tx_type: string; category: string; merchant_or_title: string; description: string;
-  amount: number; direction: string; status: string; balance_after: number;
+  amount: number; direction: string; status?: string | null; balance_after: number;
   reference_code: string; is_simulated: number; occurred_at: string;
 }
 function formatTransaction(row: TransactionRow) {
@@ -16,7 +16,8 @@ function formatTransaction(row: TransactionRow) {
     recipientName: row.recipient_name, accountMaskedNumber: row.account_masked_number,
     txType: row.tx_type, category: row.category, merchantOrTitle: row.merchant_or_title,
     description: row.description, amount: Number(row.amount), direction: row.direction,
-    status: row.status, balanceAfter: Number(row.balance_after),
+    ...(row.status == null ? {} : { status: row.status }),
+    balanceAfter: Number(row.balance_after),
     referenceCode: row.reference_code, isSimulated: Boolean(row.is_simulated),
     occurredAt: row.occurred_at,
   };
