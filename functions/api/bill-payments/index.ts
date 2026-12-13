@@ -57,6 +57,9 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   if (!amount || amount > 100000) return errorJson("Please enter a valid payment amount greater than $0.00.", 400);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate)) return errorJson("Please select a valid payment date.", 400);
 
+  const pinError = await verifyTransactionPin(env, session.user.id, body.transactionPin);
+  if (pinError) return pinError;
+
   const biller = await first<BillerRow>(env.DB,
     "SELECT * FROM billers WHERE id=? AND user_id=?", [billerId, session.user.id]);
   if (!biller) return errorJson("Selected biller not found.", 400);
