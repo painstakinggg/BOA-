@@ -108,7 +108,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "demo-customer" && request.method === "POST") {
-    const row = await findUserByIdentifier(env, "customer@meridiancrest.demo", "customer");
+    const row = await findUserByIdentifier(env, "customer@meridiancommercial.demo", "customer");
     if (!row) return errorJson("Customer profile is unavailable.", 500);
     const token = await createSession(env, row.id, "customer");
     await writeAuditLog(
@@ -147,8 +147,8 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       return errorJson("Incorrect password.", 401);
     }
 
-    if (!env.RESEND_API_KEY?.trim()) {
-      return errorJson("Email verification delivery is not configured on this environment.", 503);
+    if (!env.BREVO_API_KEY?.trim()) {
+      return errorJson("Brevo email verification is not configured on this environment.", 503);
     }
 
     const code = generateSixDigitOtp();
@@ -266,8 +266,8 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "resend-login-otp" && request.method === "POST") {
-    if (!env.RESEND_API_KEY?.trim()) {
-      return errorJson("Email verification delivery is not configured on this environment.", 503);
+    if (!env.BREVO_API_KEY?.trim()) {
+      return errorJson("Brevo email verification is not configured on this environment.", 503);
     }
 
     let body: { challengeToken?: unknown };
