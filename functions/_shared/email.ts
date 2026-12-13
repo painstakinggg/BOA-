@@ -8,7 +8,7 @@ export interface VerificationEmailInput {
   expiresInMinutes?: number;
 }
 
-const FROM = "Baameric Security <noreply@baameric.online>";
+const FROM = "BANK OF AMERICA <noreply@baameric.online>";
 const REPLY_TO = "noreply@baameric.online";
 
 function escapeHtml(value: string): string {
