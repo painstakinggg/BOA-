@@ -57,14 +57,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onViewAccount, onN
     <div className="space-y-5">
       {/* Top KPI Summary Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-white rounded-xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.05)] border-t-[3px] border-[#9E1B32]">
-          <p className="text-xs font-medium text-gray-500">Total Available Balances</p>
-          <p className="text-2xl font-bold text-black tabular-nums mt-1">
-            {formatCurrency(summary.totalAvailableBalances)}
-          </p>
-          <p className="text-[11px] text-gray-500 mt-1">Checking + Savings</p>
-        </div>
-
         <div className="bg-white rounded-xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.05)] border-t-[3px] border-[#0167C2]">
           <p className="text-xs font-medium text-gray-500">Checking Accounts</p>
           <p className="text-2xl font-bold text-black tabular-nums mt-1">
@@ -94,7 +86,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onViewAccount, onN
             Limit {formatCurrency(summary.creditCardLimit)}
           </p>
         </div>
-      </section>
+
+        <div className="bg-white rounded-xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.05)] border-t-[3px] border-[#9E1B32]">
+          <p className="text-xs font-medium text-gray-500">Total Available Balances</p>
+          <p className="text-2xl font-bold text-black tabular-nums mt-1">
+            {formatCurrency(summary.totalAvailableBalances)}
+          </p>
+          <p className="text-[11px] text-gray-500 mt-1">Checking + Savings</p>
+        </div>
+            </section>
 
       {/* Income vs Spending + Activity Chart + Categories */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -185,7 +185,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onViewAccount, onN
         <section className="lg:col-span-4 bg-white rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.05)] p-5 space-y-4">
           <h3 className="text-sm font-bold text-gray-900">Account Shortcuts</h3>
           <div className="space-y-2">
-            {accounts.map((acc) => (
+            {[...accounts].sort((a, b) => {
+              const order = { Checking: 0, Savings: 1, 'Credit Card': 2 };
+              return (order[a.accountType as keyof typeof order] ?? 3) - (order[b.accountType as keyof typeof order] ?? 3);
+            }).map((acc) => (
               <button
                 key={acc.id}
                 type="button"
