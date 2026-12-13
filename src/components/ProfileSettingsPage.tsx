@@ -132,7 +132,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
     e.preventDefault();
     setError(null);
     setSuccessMsg(null);
-    if (!/^\d{4}$/.test(pinValue)) { setError('Your Transaction PIN must contain exactly 6 digits.'); return; }
+    if (!/^\d{4}$/.test(pinValue)) { setError('Your Transaction PIN must contain exactly 4 digits.'); return; }
     if (pinValue !== pinConfirm) { setError('The Transaction PIN entries do not match.'); return; }
     if (!pinPassword) { setError('Enter your sign-in password to verify this change.'); return; }
     setPinSaving(true);
@@ -446,16 +446,24 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                 <h3 className="text-sm font-bold text-gray-900">Account Services FAQ</h3>
                 <div className="space-y-2.5 text-xs">
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <p className="font-bold text-gray-900">How do I make a transfer?</p>
-                    <p className="text-gray-600 mt-1">Open Transfers, choose the accounts involved, enter the amount, review the details, and submit your request. You can review the activity in your transaction history.</p>
+                    <p className="font-bold text-gray-900">How do I transfer money between my accounts?</p>
+                    <p className="text-gray-600 mt-1">Open Transfers, select the sending and receiving accounts, enter the amount, and review the details before confirming. A 4-digit Transaction PIN is required to authorize the request.</p>
                   </div>
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <p className="font-bold text-gray-900">Where can I review my payments and deposits?</p>
-                    <p className="text-gray-600 mt-1">After submitting a request, visit your account activity to review its status and any balance or transaction-history updates.</p>
+                    <p className="font-bold text-gray-900">Where can I check my account balance and activity?</p>
+                    <p className="text-gray-600 mt-1">Open Accounts to view available and current balances. Select an account or open Transactions to review its recorded activity.</p>
                   </div>
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <p className="font-bold text-gray-900">How can I get help with my account?</p>
-                    <p className="text-gray-600 mt-1">Visit Help & Support, select the topic related to your question, describe the issue, and submit a support inquiry.</p>
+                    <p className="font-bold text-gray-900">Where can I find my monthly statements?</p>
+                    <p className="text-gray-600 mt-1">Go to Profile, Settings &amp; Documents, then choose Statements &amp; Docs. Select a statement to review its opening balance, credits, debits, and closing balance.</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                    <p className="font-bold text-gray-900">How do I set or change my Transaction PIN?</p>
+                    <p className="text-gray-600 mt-1">Open Security, Alerts &amp; Privacy. Verify your sign-in password, enter a new 4-digit PIN, and confirm it. Keep your PIN private.</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                    <p className="font-bold text-gray-900">What should I do if a transfer or payment looks incorrect?</p>
+                    <p className="text-gray-600 mt-1">Review the transaction details and account activity. If you do not recognize an item or believe there is an error, contact customer support using the official contact information on your account.</p>
                   </div>
                 </div>
               </div>
@@ -464,8 +472,8 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                 <h3 className="text-sm font-bold text-gray-900 mb-3">Send Support Inquiry</h3>
                 {helpSubmitted ? (
                   <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900 space-y-2">
-                    <p className="font-bold">Support Request Logged</p>
-                    <p>Thank you. Your support inquiry has been recorded in this concept.</p>
+                    <p className="font-bold">Message Prepared</p>
+                    <p>Your message is ready. Please contact customer support through the official contact channel to submit it.</p>
                     <button
                       type="button"
                       onClick={() => setHelpSubmitted(false)}
@@ -506,7 +514,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                       type="submit"
                       className="px-5 py-2.5 bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold rounded-lg cursor-pointer"
                     >
-                      Send Support Message
+                      Prepare Support Message
                     </button>
                   </form>
                 )}
