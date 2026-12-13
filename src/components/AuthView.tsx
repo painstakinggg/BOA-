@@ -138,6 +138,24 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
     }
   };
 
+  const handlePreviewCustomerLogin = async () => {
+    setError(null);
+    setSuccessMsg(null);
+    setLoading(true);
+    try {
+      const res = await apiFetch<{ token: string; user: UserProfile }>('/auth/demo-customer', {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      setAuthToken(res.token);
+      onAuthenticated(res.user);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to open the sample customer account.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleVerifyLoginOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -409,6 +427,18 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                         {loading ? 'Sending Verification Code...' : 'Sign In'}
                       </button>
                     </form>
+
+                    <div className="pt-4 border-t border-gray-100 space-y-2">
+                      <button
+                        type="button"
+                        onClick={handlePreviewCustomerLogin}
+                        disabled={loading}
+                        className="w-full py-2.5 px-4 border border-[#9E1B32] text-[#9E1B32] hover:bg-[#9E1B32]/5 disabled:opacity-60 text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                      >
+                        {loading ? 'Opening Sample Account...' : 'Explore Sample Customer Account'}
+                      </button>
+                      <p className="text-[11px] text-center text-gray-500">Preview access · Simulated account information only</p>
+                    </div>
 
                     <div className="pt-2 border-t border-gray-100 text-center">
                       <button
