@@ -286,7 +286,7 @@ try {
   });
   assert.equal(adminClaim.status, 403, "public administrator claim must be disabled");
   const adminLogin = await request("/api/auth/admin-login", {
-    method: "POST", body: { email: "admin@meridiancrest.demo", password: "local-test-only" },
+    method: "POST", body: { email: "admin@meridiancommercial.demo", password: "local-test-only" },
   });
   assert.equal(adminLogin.status, 200, "administrator must authenticate using the server-side secret");
   const adminToken = adminLogin.data.token;
