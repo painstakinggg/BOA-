@@ -8,7 +8,7 @@ export async function verifyTransactionPin(
   userId: number,
   pin: unknown,
 ): Promise<Response | null> {
-  if (typeof pin !== "string" || !/^\\d{6}$/.test(pin)) {
+  if (typeof pin !== "string" || !/^\d{6}$/.test(pin)) {
     return errorJson("Enter your 6-digit Transaction PIN to continue.", 400);
   }
   const row = await first<PinRow>(
