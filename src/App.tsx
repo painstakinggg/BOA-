@@ -19,11 +19,34 @@ import { TransactionsPage } from './components/TransactionsPage.tsx';
 import { ProfileSettingsPage } from './components/ProfileSettingsPage.tsx';
 import { AdminDashboard } from './components/AdminDashboard.tsx';
 
+const CUSTOMER_ROUTES: CustomerRoute[] = [
+  'accounts', 'account-details', 'open-account', 'dashboard', 'products',
+  'transfers', 'recipients', 'bill-pay', 'deposit-checks', 'transactions',
+  'statements', 'rewards', 'profile', 'settings', 'help', 'notifications', 'cart',
+];
+
+function readRouteFromUrl(): { route: CustomerRoute; accountId: number | null } {
+  const segments = window.location.hash.replace(/^#\\/?/, '').split('/').filter(Boolean);
+  const candidate = segments[0] as CustomerRoute | undefined;
+  if (candidate === 'account-details') {
+    const accountId = Number(segments[1]);
+    return { route: 'account-details', accountId: Number.isInteger(accountId) && accountId > 0 ? accountId : null };
+  }
+  return { route: candidate && CUSTOMER_ROUTES.includes(candidate) ? candidate : 'accounts', accountId: null };
+}
+
+function routeHash(route: CustomerRoute, accountId: number | null = null): string {
+  return route === 'account-details' && accountId !== null
+    ? `#/account-details/${accountId}`
+    : `#/${route}`;
+}
+
 export default function App() {
+  const initialRoute = readRouteFromUrl();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isRestoringSession, setIsRestoringSession] = useState<boolean>(() => Boolean(getAuthToken()));
-  const [route, setRoute] = useState<CustomerRoute>('accounts');
-  const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null);
+  const [route, setRoute] = useState<CustomerRoute>(initialRoute.route);
+  const [selectedAccountId, setSelectedAccountId] = useState<number | null>(initialRoute.accountId);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
@@ -49,6 +72,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const restoreRouteFromUrl = () => {
+      const next = readRouteFromUrl();
+      setRoute(next.route);
+      setSelectedAccountId(next.accountId);
+      setIsMenuOpen(false);
+    };
+    window.addEventListener('hashchange', restoreRouteFromUrl);
+    return () => window.removeEventListener('hashchange', restoreRouteFromUrl);
+  }, []);
+
+  useEffect(() => {
     if (!getAuthToken()) return;
     let active = true;
     apiFetch<{ user: UserProfile }>('/auth/me')
@@ -67,6 +101,7 @@ export default function App() {
     setUser(authedUser);
     setRoute('accounts');
     setSelectedAccountId(null);
+    window.location.hash = routeHash('accounts');
     setIsMenuOpen(false);
   };
 
@@ -78,6 +113,9 @@ export default function App() {
     }
     setAuthToken(null);
     setUser(null);
+    setRoute('accounts');
+    setSelectedAccountId(null);
+    window.location.hash = '';
     setAccounts([]);
     setRecentTransactions([]);
     setUnreadNotifications(0);
@@ -87,6 +125,8 @@ export default function App() {
 
   const handleNavigate = (nextRoute: CustomerRoute) => {
     setRoute(nextRoute);
+    if (nextRoute !== 'account-details') setSelectedAccountId(null);
+    window.location.hash = routeHash(nextRoute, nextRoute === 'account-details' ? selectedAccountId : null);
     setIsMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -94,6 +134,7 @@ export default function App() {
   const handleViewAccount = (accountId: number) => {
     setSelectedAccountId(accountId);
     setRoute('account-details');
+    window.location.hash = routeHash('account-details', accountId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
