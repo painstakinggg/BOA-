@@ -8,13 +8,17 @@ export interface VerificationEmailInput {
   expiresInMinutes?: number;
 }
 
-const FROM = "Account Notifications <noreply@baameric.online>";
+const FROM = "Baameric Security <noreply@baameric.online>";
 const REPLY_TO = "noreply@baameric.online";
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
     const entities: Record<string, string> = {
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
     };
     return entities[character];
   });
@@ -37,34 +41,58 @@ export async function sendVerificationEmail(
 
   const expiry = Math.min(Math.max(input.expiresInMinutes ?? 10, 1), 30);
   const safeCode = escapeHtml(input.code);
-  const text = [
-    "Account verification",
-    "",
-    `Your verification code is: ${input.code}`,
-    `This code expires in ${expiry} minutes.`,
-    "",
-    "If you did not request this code, you can ignore this email.",
-    "",
-    "This message is from an independently operated application at baameric.online and is not affiliated with Bank of America.",
-  ].join("\n");
+  const subject = `${input.code} is your verification code`;
 
-  const html = `<!doctype html>
-<html lang="en">
-  <body style="margin:0;padding:32px 16px;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#172033">
-    <main style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e5e9f0;border-radius:16px;padding:32px">
-      <p style="margin:0 0 8px;color:#52627a;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase">Account security</p>
-      <h1 style="margin:0 0 12px;font-size:25px;line-height:1.25">Account verification</h1>
-      <p style="margin:0 0 24px;color:#52627a;font-size:15px;line-height:1.6">A request was made to verify your email address. Use the code below to continue.</p>
-      <section style="padding:24px;background:#f4f7fb;border:1px solid #e4eaf2;border-radius:12px;text-align:center">
-        <p style="margin:0 0 10px;color:#52627a;font-size:11px;font-weight:700;letter-spacing:1.3px">YOUR VERIFICATION CODE</p>
-        <div style="font-size:34px;font-weight:700;letter-spacing:9px;color:#14243b">${safeCode}</div>
-        <p style="margin:12px 0 0;color:#52627a;font-size:13px">Expires in ${expiry} minutes</p>
-      </section>
-      <p style="margin:24px 0 0;color:#52627a;font-size:14px;line-height:1.6">If you did not request this code, you can safely ignore this message.</p>
-      <hr style="margin:28px 0;border:0;border-top:1px solid #e8edf3" />
-      <p style="margin:0;color:#738096;font-size:11px;line-height:1.6">This email is sent by an independently operated application at baameric.online. It is not affiliated with, endorsed by, or operated by Bank of America.</p>
-      <p style="margin:12px 0 0;color:#738096;font-size:11px">Account Notifications · noreply@baameric.online</p>
-    </main>
+  const text = [
+    "BANK OF AMERICA — Confirm your sign-in",
+    "",
+    "Use this one-time verification code to continue:",
+    "",
+    input.code,
+    "",
+    `This code expires in ${expiry} minutes. Never share it with anyone.`,
+    "",
+    "If you did not attempt to sign in, you can ignore this email.",
+    "",
+    ].join("\n");
+
+    const html = `<!doctype html>
+    <html lang="en">
+    <body style="margin:0;padding:32px 16px;background-color:#f3f5f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;margin:0 auto;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;">
+      <tr>
+        <td style="padding:32px;">
+          <div style="display:inline-block;background-color:#9e1b32;color:#ffffff;font-size:15px;font-weight:700;letter-spacing:0.06em;padding:12px 18px;border-radius:10px;margin:0 0 24px 0;">
+            BANK OF AMERICA
+          </div>
+
+          <h1 style="margin:0 0 14px 0;font-size:22px;line-height:1.3;font-weight:700;color:#111827;">
+            Confirm your sign-in
+          </h1>
+
+          <p style="margin:0 0 24px 0;font-size:16px;line-height:1.5;color:#374151;">
+            Use this one-time verification code to continue:
+          </p>
+
+          <div style="margin:0 0 24px 0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:36px;font-weight:700;letter-spacing:8px;color:#9e1b32;">
+            ${safeCode}
+          </div>
+
+          <p style="margin:0 0 16px 0;font-size:15px;line-height:1.55;color:#1f2937;">
+            This code expires in ${expiry} minutes. Never share it with anyone, including anyone claiming to represent support.
+          </p>
+
+          <p style="margin:0;font-size:14px;line-height:1.55;color:#6b7280;">
+            If you did not attempt to sign in, you can ignore this email.
+          </p>
+
+          <hr style="margin:28px 0 18px 0;border:0;border-top:1px solid #e5e7eb;" />
+
+          <p style="margin:0;font-size:11px;line-height:1.55;color:#6b7280;">
+          </p>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>`;
 
@@ -78,23 +106,21 @@ export async function sendVerificationEmail(
       from: FROM,
       to: [to],
       reply_to: REPLY_TO,
-      subject: "Your account verification code",
+      subject,
       text,
       html,
     }),
   });
 
-  const result = await response.json().catch(() => ({})) as {
+  const result = (await response.json().catch(() => ({}))) as {
     id?: string;
     message?: string;
     name?: string;
   };
-
   if (!response.ok || !result.id) {
     throw new Error(
       result.message || result.name || `Email provider request failed (${response.status}).`,
     );
   }
-
   return { id: result.id };
 }
