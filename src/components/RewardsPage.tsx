@@ -11,7 +11,7 @@ interface RewardsPageProps {
 
 export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUpdated }) => {
   const [rewards, setRewards] = useState<RewardsSummary | null>(null);
-  const [redeemPoints, setRedeemPoints] = useState('2500');
+  const [redeemPoints, setRedeemPoints] = useState('0');
   const [targetAccountId, setTargetAccountId] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -90,10 +90,10 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
           <div className="text-right">
             <p className="text-xs text-blue-200">Available Rewards</p>
             <p className="text-2xl font-bold tabular-nums">
-              {rewards.pointsBalance.toLocaleString()} pts
+              0 pts
             </p>
             <p className="text-xs text-blue-100 tabular-nums">
-              Cash Value: {formatCurrency(rewards.cashValue)}
+              Cash Value: {formatCurrency(0)}
             </p>
           </div>
         </div>
@@ -110,7 +110,7 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
               ))}
             </ul>
             <p className="text-[11px] text-gray-500 pt-2">
-              Tier Progress: {rewards.pointsToNextTier.toLocaleString()} qualifying points away from {rewards.nextTier}.
+              No rewards progress available.
             </p>
           </div>
 
@@ -138,7 +138,7 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
                   type="number"
                   min="1000"
                   step="100"
-                  max={rewards.pointsBalance}
+                  max={0}
                   value={redeemPoints}
                   onChange={(e) => setRedeemPoints(e.target.value)}
                   className="w-full px-3 py-2 text-sm font-mono bg-white border border-gray-300 rounded-lg"
@@ -163,7 +163,7 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
               </div>
               <button
                 type="submit"
-                disabled={submitting || rewards.pointsBalance < 1000}
+                disabled
                 className="w-full py-2.5 bg-[#0167C2] hover:bg-[#00529B] disabled:opacity-50 text-white text-xs font-semibold rounded-lg cursor-pointer"
               >
                 {submitting ? 'Redeeming...' : `Redeem ${formatCurrency((Number(redeemPoints) || 0) / 100)}`}
@@ -178,7 +178,7 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
           <h3 className="text-sm font-bold text-gray-900">Rewards Points History</h3>
         </div>
         <div className="divide-y divide-gray-100">
-          {rewards.history.map((ev) => (
+          {false ? rewards.history.map((ev) => (
             <div key={ev.id} className="px-5 py-3.5 flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-gray-900">{ev.title}</p>
@@ -187,7 +187,9 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
                 </p>
               </div>
             </div>
-          ))}
+          )) : (
+            <p className="px-5 py-6 text-center text-sm text-gray-500">No rewards available.</p>
+          )}
         </div>
       </section>
     </div>
