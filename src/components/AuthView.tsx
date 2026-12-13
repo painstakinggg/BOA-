@@ -322,12 +322,12 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
       <header className="bg-white border-b border-gray-200 shadow-xs">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#9E1B32] flex items-center justify-center text-white font-bold text-lg tracking-tight">
+            <div className="w-9 h-9 rounded-lg bg-[#173B57] flex items-center justify-center text-white font-bold text-lg tracking-tight">
               M
             </div>
             <div>
               <h1 className="text-base sm:text-lg font-bold text-gray-900 leading-tight whitespace-nowrap">
-                Meridian Commercial Bank
+                BOA TREASURY
               </h1>
             </div>
           </div>
@@ -338,7 +338,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
         <div className="w-full max-w-md space-y-4">
           {portal === 'customer' ? (
             <div className="bg-white rounded-xl shadow-[0_2px_14px_rgba(0,0,0,0.07)] overflow-hidden">
-              <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-6 py-4 text-white">
+              <div className="bg-gradient-to-r from-[#0B2033] via-[#173B57] to-[#2A817A] px-6 py-4 text-white">
                 <h2 className="text-lg font-bold">
                   {customerMode === 'login' && 'Customer Online Banking Sign In'}
                   {customerMode === 'login-otp' && 'Verify Your Identity'}
@@ -422,7 +422,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                       <button
                         type="submit"
                         disabled={loading}
-                        className="w-full py-2.5 px-4 bg-[#9E1B32] hover:bg-[#821528] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                        className="w-full py-2.5 px-4 bg-[#173B57] hover:bg-[#102D43] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
                       >
                         {loading ? 'Sending Verification Code...' : 'Sign In'}
                       </button>
@@ -433,7 +433,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                         type="button"
                         onClick={handlePreviewCustomerLogin}
                         disabled={loading}
-                        className="w-full py-2.5 px-4 border border-[#9E1B32] text-[#9E1B32] hover:bg-[#9E1B32]/5 disabled:opacity-60 text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                        className="w-full py-2.5 px-4 border border-[#173B57] text-[#173B57] hover:bg-[#173B57]/5 disabled:opacity-60 text-sm font-semibold rounded-lg transition-colors cursor-pointer"
                       >
                         {loading ? 'Opening Sample Account...' : 'Explore Sample Customer Account'}
                       </button>
@@ -498,7 +498,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                     <button
                       type="submit"
                       disabled={loading || otpCode.length !== 6}
-                      className="w-full py-2.5 px-4 bg-[#9E1B32] hover:bg-[#821528] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                      className="w-full py-2.5 px-4 bg-[#173B57] hover:bg-[#102D43] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
                     >
                       {loading ? 'Verifying Code...' : 'Verify & Sign In'}
                     </button>
@@ -682,7 +682,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                         <button
                           type="submit"
                           disabled={loading}
-                          className="w-full py-2.5 px-4 bg-[#9E1B32] hover:bg-[#821528] text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                          className="w-full py-2.5 px-4 bg-[#173B57] hover:bg-[#102D43] text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
                         >
                           {loading ? 'Updating Password...' : 'Confirm Password Reset'}
                         </button>
