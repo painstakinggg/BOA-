@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Award, CheckCircle2, AlertCircle } from 'lucide-react';
 import { apiFetch } from '../lib/api.ts';
-import { formatCurrency, formatDate } from '../lib/format.ts';
+import { formatCurrency } from '../lib/format.ts';
 import type { BankAccount, RewardsSummary } from '../types/banking.ts';
 
 interface RewardsPageProps {
@@ -178,18 +178,7 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ accounts, onBalancesUp
           <h3 className="text-sm font-bold text-gray-900">Rewards Points History</h3>
         </div>
         <div className="divide-y divide-gray-100">
-          {false ? rewards.history.map((ev) => (
-            <div key={ev.id} className="px-5 py-3.5 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-gray-900">{ev.title}</p>
-                <p className="text-xs text-gray-500">
-                  {formatDate(ev.occurredAt)} · {ev.eventType}
-                </p>
-              </div>
-            </div>
-          )) : (
-            <p className="px-5 py-6 text-center text-sm text-gray-500">No rewards available.</p>
-          )}
+          <p className="px-5 py-6 text-center text-sm text-gray-500">No rewards available.</p>
         </div>
       </section>
     </div>
