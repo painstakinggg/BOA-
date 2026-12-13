@@ -1,8 +1,29 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
+import { webcrypto } from "node:crypto";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 
 const port = Number(process.env.BOA_TEST_PORT || 8788);
+const testPassword = "CI-Seed-Password-2026!";
+const testPin = "2468";
+const salt = new Uint8Array(16).fill(7);
+const passwordKey = await webcrypto.subtle.importKey(
+  "raw", new TextEncoder().encode(testPassword), "PBKDF2", false, ["deriveBits"],
+);
+const passwordBits = await webcrypto.subtle.deriveBits(
+  { name: "PBKDF2", hash: "SHA-256", salt, iterations: 100_000 }, passwordKey, 256,
+);
+const passwordHash = [
+  "pbkdf2-sha256", "100000",
+  Buffer.from(salt).toString("base64url"),
+  Buffer.from(passwordBits).toString("base64url"),
+].join("$");
+// Seed a known password only into Wrangler's local CI database so the real
+// Transaction PIN setup endpoint can be exercised; this never targets remote D1.
+execFileSync(process.execPath, [
+  "node_modules/wrangler/bin/wrangler.js", "d1", "execute", "boa-local", "--local",
+  "--command", `UPDATE users SET password_hash='${passwordHash}' WHERE id=1;`,
+], { stdio: "pipe" });
 const varsFile = ".dev.vars";
 if (existsSync(varsFile)) throw new Error("A .dev.vars file already exists; preserve it and rerun in a clean test workspace.");
 writeFileSync(varsFile, "ADMIN_DEMO_PASSCODE=" + ["local", "test", "only"].join("-") + String.fromCharCode(10), { mode: 0o600 });
@@ -62,6 +83,13 @@ try {
   assert.ok(login.data.token, "demo login should return a session token");
   const token = login.data.token;
 
+  const pinSetup = await request("/api/transaction-pin", {
+    method: "POST", token,
+    body: { currentPassword: testPassword, pin: testPin, confirmPin: testPin },
+  });
+  assert.equal(pinSetup.status, 200, `local seeded customer should configure a Transaction PIN: ${JSON.stringify(pinSetup.data)}`);
+  assert.equal(pinSetup.data.configured, true);
+
   const accountsResult = await request("/api/accounts", { token });
   assert.equal(accountsResult.status, 200, "customer should retrieve their accounts");
   assert.ok(Array.isArray(accountsResult.data.accounts) && accountsResult.data.accounts.length >= 2);
@@ -84,7 +112,7 @@ try {
 
   const transfer = await request("/api/transfers", {
     method: "POST", token,
-    body: { transferKind: "internal", sourceAccountId: source.id, destinationAccountId: destination.id, amount: 1.25, memo: "CI integration test" },
+    body: { transferKind: "internal", sourceAccountId: source.id, destinationAccountId: destination.id, amount: 1.25, memo: "CI integration test", transactionPin: testPin },
   });
   assert.equal(transfer.status, 201, `valid simulated transfer should succeed: ${JSON.stringify(transfer.data)}`);
 
@@ -103,7 +131,7 @@ try {
   const beforeConcurrentDestination = Number(updatedDestination.availableBalance);
   const concurrentTransfers = await Promise.all(Array.from({ length: 8 }, () => request("/api/transfers", {
     method: "POST", token,
-    body: { transferKind: "internal", sourceAccountId: source.id, destinationAccountId: destination.id, amount: 1, memo: "CI concurrent transfer" },
+    body: { transferKind: "internal", sourceAccountId: source.id, destinationAccountId: destination.id, amount: 1, memo: "CI concurrent transfer", transactionPin: testPin },
   })));
   assert.ok(concurrentTransfers.every((result) => result.status === 201),
     "all concurrent transfers within the available balance should complete");
@@ -122,7 +150,7 @@ try {
   const beforeImmediatePayment = Number(concurrentSource.availableBalance);
   const immediatePayment = await request("/api/bill-payments", {
     method: "POST", token,
-    body: { billerId: biller.id, accountId: source.id, amount: 1, scheduledDate: new Date().toISOString().slice(0, 10), memo: "CI immediate payment" },
+    body: { billerId: biller.id, accountId: source.id, amount: 1, scheduledDate: new Date().toISOString().slice(0, 10), memo: "CI immediate payment", transactionPin: testPin },
   });
   assert.equal(immediatePayment.status, 201, "immediate simulated bill payment should complete");
   assert.equal(immediatePayment.data.payment.status, "Completed");
@@ -134,7 +162,7 @@ try {
   const paymentListBeforeRejected = await request("/api/bill-payments", { token });
   const rejectedPayment = await request("/api/bill-payments", {
     method: "POST", token,
-    body: { billerId: biller.id, accountId: source.id, amount: 99999, scheduledDate: new Date().toISOString().slice(0, 10), memo: "CI rejected payment" },
+    body: { billerId: biller.id, accountId: source.id, amount: 99999, scheduledDate: new Date().toISOString().slice(0, 10), memo: "CI rejected payment", transactionPin: testPin },
   });
   assert.equal(rejectedPayment.status, 400, "bill payment above the allowed amount should be rejected");
   const paymentListAfterRejected = await request("/api/bill-payments", { token });
@@ -143,7 +171,7 @@ try {
 
   const scheduledPayment = await request("/api/bill-payments", {
     method: "POST", token,
-    body: { billerId: biller.id, accountId: source.id, amount: 2.5, scheduledDate: "2099-01-01", memo: "CI scheduled payment" },
+    body: { billerId: biller.id, accountId: source.id, amount: 2.5, scheduledDate: "2099-01-01", memo: "CI scheduled payment", transactionPin: testPin },
   });
   assert.equal(scheduledPayment.status, 201, `scheduled simulated bill payment should succeed: ${JSON.stringify(scheduledPayment.data)}`);
   const cancelledPayment = await request(`/api/bill-payments/${scheduledPayment.data.payment.id}/cancel`, { method: "POST", token, body: {} });
@@ -178,7 +206,7 @@ try {
   const zelleBalance = Number(beforeZelle.data.accounts.find((account) => account.id === source.id).availableBalance);
   const zelle = await request("/api/transfers", {
     method: "POST", token,
-    body: { transferKind: "zelle", sourceAccountId: source.id, recipientId: recipientCreated.data.recipient.id, amount: 1, memo: "CI simulated recipient transfer" },
+    body: { transferKind: "zelle", sourceAccountId: source.id, recipientId: recipientCreated.data.recipient.id, amount: 1, memo: "CI simulated recipient transfer", transactionPin: testPin },
   });
   assert.equal(zelle.status, 201, "simulated recipient transfer should succeed");
   const afterZelle = await request("/api/accounts", { token });
