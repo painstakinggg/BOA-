@@ -26,11 +26,11 @@ execFileSync(process.execPath, [
 ], { stdio: "pipe" });
 const varsFile = ".dev.vars";
 if (existsSync(varsFile)) throw new Error("A .dev.vars file already exists; preserve it and rerun in a clean test workspace.");
-writeFileSync(varsFile, "ADMIN_DEMO_PASSCODE=" + ["local", "test", "only"].join("-") + String.fromCharCode(10), { mode: 0o600 });
+writeFileSync(varsFile, "ADMIN_DEMO_PASSCODE=" + ["local", "test", "only"].join("-") + String.fromCharCode(10) + "CF_PAGES_BRANCH=meridian-account-page" + String.fromCharCode(10), { mode: 0o600 });
 const base = `http://127.0.0.1:${port}`;
 const child = spawn(
   process.execPath,
-  ["node_modules/wrangler/bin/wrangler.js", "pages", "dev", "dist", "--local", "--branch", "meridian-account-page", "--ip", "127.0.0.1", "--port", String(port)],
+  ["node_modules/wrangler/bin/wrangler.js", "pages", "dev", "dist", "--local", "--ip", "127.0.0.1", "--port", String(port)],
   { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ADMIN_DEMO_PASSCODE: process.env.BOA_TEST_ADMIN_PASSCODE || "local-test-only" } },
 );
 let serverOutput = "";
