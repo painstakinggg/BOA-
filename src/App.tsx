@@ -26,7 +26,12 @@ const CUSTOMER_ROUTES: CustomerRoute[] = [
 ];
 
 function readRouteFromUrl(): { route: CustomerRoute; accountId: number | null } {
-  const segments = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  // Support both the existing hash URLs (/#/rewards) and direct paths (/rewards).
+  // This keeps a customer on the same page when the browser reloads a deep link.
+  const hashPath = window.location.hash.replace(/^#\/?/, '');
+  const pathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
+  const routePath = hashPath || pathname;
+  const segments = routePath.split('/').filter(Boolean);
   const candidate = segments[0] as CustomerRoute | undefined;
   if (candidate === 'account-details') {
     const accountId = Number(segments[1]);
