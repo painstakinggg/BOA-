@@ -25,6 +25,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
   const [recipientId, setRecipientId] = useState<string>('');
   const [amount, setAmount] = useState('');
   const [memo, setMemo] = useState('');
+  const [transactionPin, setTransactionPin] = useState('');
 
   const [step, setStep] = useState<'form' | 'review' | 'done'>('form');
   const [confirmedTransfer, setConfirmedTransfer] = useState<any>(null);
@@ -116,6 +117,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
 
   const handleConfirmTransfer = async () => {
     setError(null);
+    if (!/^\\d{6}$/.test(transactionPin)) { setError('Enter your 6-digit Transaction PIN to confirm this transfer.'); return; }
     setLoading(true);
     try {
       const payload =
@@ -126,6 +128,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
               destinationAccountId: Number(destId),
               amount: Number(amount),
               memo: memo.trim(),
+              transactionPin,
             }
           : {
               transferKind: 'zelle',
@@ -133,6 +136,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
               recipientId: Number(recipientId),
               amount: Number(amount),
               memo: memo.trim(),
+              transactionPin,
             };
 
       const res = await apiFetch<{ transfer: any }>('/transfers', {
@@ -140,6 +144,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
         body: JSON.stringify(payload),
       });
       setConfirmedTransfer(res.transfer);
+      setTransactionPin('');
       setStep('done');
       await loadData();
       onBalancesUpdated();
@@ -199,6 +204,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
   const resetForm = () => {
     setAmount('');
     setMemo('');
+    setTransactionPin('');
     setStep('form');
     setConfirmedTransfer(null);
     setError(null);
@@ -414,6 +420,10 @@ export const TransferPage: React.FC<TransferPageProps> = ({
                     )}
                   </div>
 
+                  <div>
+                    <label htmlFor="transfer-transaction-pin" className="block text-xs font-bold text-gray-700 mb-1">Transaction PIN</label>
+                    <input id="transfer-transaction-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={6} pattern="[0-9]{6}" value={transactionPin} onChange={(e) => setTransactionPin(e.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="Enter 6-digit PIN" className="w-full max-w-xs px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg tracking-[0.35em]" />
+                  </div>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
