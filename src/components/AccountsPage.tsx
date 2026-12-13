@@ -60,7 +60,7 @@ export const AccountsPage: React.FC<AccountsPageProps> = ({
 
           {/* Primary Bank Account Card */}
           <section className="bg-white rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.07)] overflow-hidden">
-            <div className="bg-gradient-to-r from-[#0B2033] via-[#173B57] to-[#2A817A] px-5 py-3.5 flex items-center justify-between gap-3">
+            <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-5 py-3.5 flex items-center justify-between gap-3">
               <h3 className="text-[20px] font-medium text-white tracking-tight">
                 BOA TREASURY
               </h3>
