@@ -210,7 +210,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
           <div className="flex items-center gap-3">
             <Shield className="w-6 h-6 text-blue-200 shrink-0" />
             <div>
-              <h1 className="text-base font-bold leading-tight">Meridian Crest Bank — Admin Console</h1>
+              <h1 className="text-base font-bold leading-tight">Meridian Commercial Bank — Admin Console</h1>
               <p className="text-[11px] text-blue-200 leading-tight">
                 Protected RBAC Operations · Signed in as {adminUser.email}
               </p>
