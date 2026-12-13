@@ -83,7 +83,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
             setApplyingProduct(null);
             setAppSuccessRef(null);
           }}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0167C2] hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9E1B32] hover:underline cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Products
         </button>
@@ -113,7 +113,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
                     setApplyingProduct(null);
                     setAppSuccessRef(null);
                   }}
-                  className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-[#9E1B32] hover:bg-[#821528] text-white text-xs font-semibold cursor-pointer"
                 >
                   Browse More Products
                 </button>
@@ -154,7 +154,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
                 <div className="flex items-center gap-3 pt-2">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold cursor-pointer"
+                    className="px-5 py-2.5 rounded-lg bg-[#9E1B32] hover:bg-[#821528] text-white text-xs font-semibold cursor-pointer"
                   >
                     Submit Application
                   </button>
@@ -181,16 +181,16 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
         <button
           type="button"
           onClick={() => setSelectedProduct(null)}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0167C2] hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9E1B32] hover:underline cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Products Catalog
         </button>
 
         <div className="bg-white rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] overflow-hidden">
-          <div className="bg-gradient-to-r from-[#011D5B] to-[#012169] px-6 py-5 text-white">
-            <p className="text-xs text-blue-200">{selectedProduct.category} · {selectedProduct.rateLabel}</p>
+          <div className="bg-gradient-to-r from-[#8F1629] to-[#B0223B] px-6 py-5 text-white">
+            <p className="text-xs text-white/85">{selectedProduct.category} · {selectedProduct.rateLabel}</p>
             <h2 className="text-2xl font-bold mt-1">{selectedProduct.name}</h2>
-            <p className="text-sm text-blue-100 mt-1">{selectedProduct.tagline}</p>
+            <p className="text-sm text-white/90 mt-1">{selectedProduct.tagline}</p>
           </div>
 
           <div className="p-6 space-y-6">
@@ -213,7 +213,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
                 <ul className="space-y-2">
                   {selectedProduct.features.map((f, i) => (
                     <li key={i} className="text-xs text-gray-700 flex items-start gap-2">
-                      <Check className="w-4 h-4 text-[#0167C2] shrink-0" />
+                      <Check className="w-4 h-4 text-[#9E1B32] shrink-0" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -235,7 +235,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
                   setNickname(selectedProduct.name);
                   setSelectedProduct(null);
                 }}
-                className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-lg bg-[#9E1B32] hover:bg-[#821528] text-white text-xs font-semibold cursor-pointer"
               >
                 Apply Now
               </button>
@@ -258,7 +258,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
       <div className="bg-white rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.06)] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Meridian Commercial Bank Products</h2>
+            <h2 className="text-lg font-bold text-gray-900">BOA TREASURY Products</h2>
             <p className="text-xs text-gray-500">
               Explore checking, savings, credit cards, CDs, and service bundles
             </p>
@@ -266,7 +266,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
           <button
             type="button"
             onClick={onOpenCart}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EFF5FC] hover:bg-[#DCE9F8] text-[#0167C2] text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EFF5FC] hover:bg-[#DCE9F8] text-[#9E1B32] text-xs font-semibold cursor-pointer"
           >
             <ShoppingCart className="w-4 h-4" /> View Cart
           </button>
@@ -333,7 +333,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
               <button
                 type="button"
                 onClick={() => setSelectedProduct(product)}
-                className="text-xs font-semibold text-[#0167C2] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#9E1B32] hover:underline cursor-pointer"
               >
                 Learn More
               </button>
@@ -352,7 +352,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
                     setApplyingProduct(product);
                     setNickname(product.name);
                   }}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] text-white text-xs font-semibold cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg bg-[#9E1B32] hover:bg-[#821528] text-white text-xs font-semibold cursor-pointer"
                 >
                   Apply
                 </button>
