@@ -117,7 +117,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
 
   const handleConfirmTransfer = async () => {
     setError(null);
-    if (!/^\\d{6}$/.test(transactionPin)) { setError('Enter your 6-digit Transaction PIN to confirm this transfer.'); return; }
+    if (!/^\d{6}$/.test(transactionPin)) { setError('Enter your 6-digit Transaction PIN to confirm this transfer.'); return; }
     setLoading(true);
     try {
       const payload =
@@ -422,7 +422,7 @@ export const TransferPage: React.FC<TransferPageProps> = ({
 
                   <div>
                     <label htmlFor="transfer-transaction-pin" className="block text-xs font-bold text-gray-700 mb-1">Transaction PIN</label>
-                    <input id="transfer-transaction-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={6} pattern="[0-9]{6}" value={transactionPin} onChange={(e) => setTransactionPin(e.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="Enter 6-digit PIN" className="w-full max-w-xs px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg tracking-[0.35em]" />
+                    <input id="transfer-transaction-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={6} pattern="[0-9]{6}" value={transactionPin} onChange={(e) => setTransactionPin(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="Enter 6-digit PIN" className="w-full max-w-xs px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg tracking-[0.35em]" />
                   </div>
                   <div className="flex items-center gap-3">
                     <button
