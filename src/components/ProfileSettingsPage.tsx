@@ -401,12 +401,12 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                 <h3 className="text-sm font-bold text-gray-900">Account Services FAQ</h3>
                 <div className="space-y-2.5 text-xs">
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <p className="font-bold text-gray-900">Can I transfer money to another bank?</p>
-                    <p className="text-gray-600 mt-1">Transfers record activity in the account shown here. They do not send money to another bank.</p>
+                    <p className="font-bold text-gray-900">How do I make a transfer?</p>
+                    <p className="text-gray-600 mt-1">Open Transfers, choose the accounts involved, enter the amount, review the details, and submit your request. You can review the activity in your transaction history.</p>
                   </div>
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <p className="font-bold text-gray-900">What happens when I use transfers, Bill Pay, or Check Deposits?</p>
-                    <p className="text-gray-600 mt-1">These actions update the balances and transaction history displayed in your account. They do not send payments or deposits to external accounts.</p>
+                    <p className="font-bold text-gray-900">Where can I review my payments and deposits?</p>
+                    <p className="text-gray-600 mt-1">After submitting a request, visit your account activity to review its status and any balance or transaction-history updates.</p>
                   </div>
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
                     <p className="font-bold text-gray-900">How do I access the Administrator Console?</p>
