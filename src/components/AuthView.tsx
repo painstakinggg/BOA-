@@ -709,9 +709,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
         </div>
       </main>
 
-      <footer className="py-4 px-4 text-center text-xs text-gray-500 border-t border-gray-200 bg-white">
-        This is an unofficial concept and is not affiliated with or endorsed by Bank of America. No real bank accounts are opened, and no real funds or payments are processed.
-      </footer>
     </div>
   );
 };
