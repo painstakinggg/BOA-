@@ -9,7 +9,7 @@ const db = new Database(":memory:");
 db.pragma("foreign_keys = ON");
 
 try {
-  for (const filename of ["0001_initial_schema.sql", "0002_seed_reference_data.sql", "0003_auth_security_controls.sql", "0004_transaction_pin.sql"]) {
+  for (const filename of ["0001_initial_schema.sql", "0002_seed_reference_data.sql", "0003_auth_security_controls.sql", "0004_transaction_pin.sql", "0005_login_otp.sql"]) {
     const sql = readFileSync(path.join(root, "migrations", filename), "utf8");
     db.exec(sql);
   }
@@ -29,6 +29,7 @@ try {
     reward_events: 4,
     statements: 3,
     transaction_pin_security: 0,
+    login_challenges: 0,
   };
 
   for (const [table, expected] of Object.entries(expectedCounts)) {
