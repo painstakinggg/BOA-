@@ -1,9 +1,74 @@
 import { all, type Env } from "../_shared/d1";
 import { requireSession, roleError } from "../_shared/auth";
-interface Context{request:Request;env:Env;}
-interface StatementRow{id:number;user_id:number;account_id:number;account_nickname:string;masked_number:string;period_label:string;statement_date:string;opening_balance:number;closing_balance:number;total_credits:number;total_debits:number;}
-export async function onRequestGet({request,env}:Context):Promise<Response>{
- const s=await requireSession(request,env);if(s.response)return s.response;const f=roleError(s.user,"customer");if(f)return f;
- const rows=await all<StatementRow>(env.DB,`SELECT st.*,a.nickname AS account_nickname,a.masked_number FROM statements st JOIN accounts a ON st.account_id=a.id WHERE st.user_id=? ORDER BY st.statement_date DESC,st.id DESC`,[s.user.id]);
- return Response.json({statements:rows.map(x=>({id:x.id,userId:x.user_id,accountId:x.account_id,accountNickname:x.account_nickname,maskedNumber:x.masked_number,periodLabel:x.period_label,statementDate:x.statement_date,openingBalance:Number(x.opening_balance),closingBalance:Number(x.closing_balance),totalCredits:Number(x.total_credits),totalDebits:Number(x.total_debits)}))},{headers:{"Cache-Control":"no-store"}});
+
+interface Context { request: Request; env: Env; }
+interface AccountStatementRow {
+  id: number;
+  user_id: number;
+  nickname: string;
+  masked_number: string;
+  current_balance: number;
+  total_credits: number;
+  total_debits: number;
+}
+
+export async function onRequestGet({ request, env }: Context): Promise<Response> {
+  const session = await requireSession(request, env);
+  if (session.response) return session.response;
+  const forbidden = roleError(session.user, "customer");
+  if (forbidden) return forbidden;
+
+  const now = new Date();
+  const statementDate = now.toISOString().slice(0, 10);
+  const monthKey = statementDate.slice(0, 7);
+  const periodLabel = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(now);
+
+  // Build each current statement from live account balances and this month's posted ledger activity.
+  const rows = await all<AccountStatementRow>(
+    env.DB,
+    `SELECT
+       a.id,
+       a.user_id,
+       a.nickname,
+       a.masked_number,
+       a.current_balance,
+       COALESCE(SUM(CASE WHEN t.direction = 'credit' THEN t.amount ELSE 0 END), 0) AS total_credits,
+       COALESCE(SUM(CASE WHEN t.direction = 'debit' THEN t.amount ELSE 0 END), 0) AS total_debits
+     FROM accounts a
+     LEFT JOIN transactions t
+       ON t.account_id = a.id
+       AND t.user_id = a.user_id
+       AND substr(t.occurred_at, 1, 7) = ?
+     WHERE a.user_id = ?
+     GROUP BY a.id, a.user_id, a.nickname, a.masked_number, a.current_balance
+     ORDER BY a.id ASC`,
+    [monthKey, session.user.id],
+  );
+
+  const statements = rows.map((row) => {
+    const closingBalance = Number(row.current_balance);
+    const totalCredits = Number(row.total_credits);
+    const totalDebits = Number(row.total_debits);
+    const openingBalance = Math.round((closingBalance - totalCredits + totalDebits) * 100) / 100;
+
+    return {
+      id: row.id,
+      userId: row.user_id,
+      accountId: row.id,
+      accountNickname: row.nickname,
+      maskedNumber: row.masked_number,
+      periodLabel,
+      statementDate,
+      openingBalance,
+      closingBalance,
+      totalCredits,
+      totalDebits,
+    };
+  });
+
+  return Response.json({ statements }, { headers: { "Cache-Control": "no-store" } });
 }
