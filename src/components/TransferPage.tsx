@@ -214,9 +214,6 @@ export const TransferPage: React.FC<TransferPageProps> = ({
               Move funds between accounts or send peer-to-peer payments
             </p>
           </div>
-          <span className="text-[11px] bg-white/15 px-2.5 py-1 rounded text-white">
-            Preview Network
-          </span>
         </div>
 
         {/* Sub-navigation Tabs */}
