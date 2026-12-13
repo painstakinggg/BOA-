@@ -283,7 +283,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
                   {formatCurrency(stats.totalSimulatedDeposits)}
                 </p>
               </div>
-              <div className="bg-white rounded-xl p-4 shadow-xs border-t-[3px] border-[#173B57]">
+              <div className="bg-white rounded-xl p-4 shadow-xs border-t-[3px] border-[#9E1B32]">
                 <p className="text-xs text-gray-500">Audit Log Entries</p>
                 <p className="text-2xl font-bold text-black tabular-nums mt-1">{stats.auditCount}</p>
               </div>
