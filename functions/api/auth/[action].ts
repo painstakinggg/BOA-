@@ -95,10 +95,10 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     }
 
     const row = await findUserByIdentifier(env, identifier, "customer");
-    if (!row) return errorJson("Invalid demonstration customer credentials.", 401);
+    if (!row) return errorJson("Invalid customer credentials.", 401);
     if (!row.password_hash) {
       return errorJson(
-        'This demonstration profile does not have a custom password yet. Use "Continue as Demo Customer" or set one via "Forgot / Set Demo Password".',
+        'This customer profile does not have a password set yet. Use "Forgot / Set Password" to create one.',
         400,
       );
     }
@@ -109,7 +109,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       );
     }
     if (!(await verifyPassword(password, row.password_hash))) {
-      return errorJson("Incorrect password for this demonstration account.", 401);
+      return errorJson("Incorrect password.", 401);
     }
 
     const token = await createSession(env, row.id, "customer");
@@ -132,17 +132,17 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       return errorJson("Full name must be between 2 and 80 characters.", 400);
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return errorJson("Please provide a valid demonstration email address.", 400);
+      return errorJson("Please provide a valid email address.", 400);
     }
     if (password.length < 8) {
-      return errorJson("Demonstration password must be at least 8 characters.", 400);
+      return errorJson("Password must be at least 8 characters.", 400);
     }
 
     const existing = await first<{ id: number }>(
       env.DB, "SELECT id FROM users WHERE LOWER(email) = ?", [email],
     );
     if (existing) {
-      return errorJson("An account with that demonstration email already exists.", 409);
+      return errorJson("An account with that email address already exists.", 409);
     }
 
     const customerRole = await first<{ id: number }>(
@@ -272,7 +272,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     try { body = await readJson<{ email?: unknown }>(request); }
     catch { return errorJson("Invalid JSON request body.", 400); }
     const identifier = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!identifier) return errorJson("Please enter your demonstration email or username.", 400);
+    if (!identifier) return errorJson("Please enter your email address or username.", 400);
 
     const user = await first<{ id: number; email: string }>(
       env.DB,
@@ -282,7 +282,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       [identifier, identifier],
     );
     if (!user) {
-      return errorJson("No demonstration customer profile matches that email or username.", 404);
+      return errorJson("No customer account matches that email address or username.", 404);
     }
 
     // Generate a cryptographically random six-digit code for the simulated inbox flow.
@@ -332,7 +332,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       [user.id, await sha256Hex(code)],
     );
     if (!reset || new Date(reset.expires_at).getTime() < Date.now()) {
-      return errorJson("Invalid or expired simulated reset code.", 400);
+      return errorJson("Invalid or expired reset code.", 400);
     }
 
     const passwordHash = await hashPassword(newPassword);
@@ -353,14 +353,14 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
     ]);
     const changed = Number(results[0]?.meta?.changes ?? 0);
-    if (changed !== 1) return errorJson("Invalid or expired simulated reset code.", 400);
+    if (changed !== 1) return errorJson("Invalid or expired reset code.", 400);
 
     await writeAuditLog(
       env, user.id, user.email, "customer", "PASSWORD_RESET",
       "user", String(user.id), "Demonstration password updated via reset flow",
     );
     return json({
-      message: "Demonstration password updated. You can now sign in with your email and new password.",
+      message: "Password updated. You can now sign in with your email address and new password.",
     });
   }
 
