@@ -258,7 +258,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ onCartUpdated, onOpe
       <div className="bg-white rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.06)] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Meridian Crest Banking Products</h2>
+            <h2 className="text-lg font-bold text-gray-900">Bank of America Products</h2>
             <p className="text-xs text-gray-500">
               Explore checking, savings, credit cards, CDs, and service bundles
             </p>
