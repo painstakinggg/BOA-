@@ -132,7 +132,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
     e.preventDefault();
     setError(null);
     setSuccessMsg(null);
-    if (!/^\d{6}$/.test(pinValue)) { setError('Your Transaction PIN must contain exactly 6 digits.'); return; }
+    if (!/^\d{4}$/.test(pinValue)) { setError('Your Transaction PIN must contain exactly 6 digits.'); return; }
     if (pinValue !== pinConfirm) { setError('The Transaction PIN entries do not match.'); return; }
     if (!pinPassword) { setError('Enter your sign-in password to verify this change.'); return; }
     setPinSaving(true);
@@ -311,14 +311,14 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
             <div className="max-w-2xl space-y-4">
               <div className="rounded-xl border border-gray-200 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
-                  <div><h3 className="text-sm font-bold text-gray-900">Transaction PIN</h3><p className="text-[11px] text-gray-500 mt-0.5">A 6-digit PIN is required to confirm transfers and bill payments.</p></div>
+                  <div><h3 className="text-sm font-bold text-gray-900">Transaction PIN</h3><p className="text-[11px] text-gray-500 mt-0.5">A 4-digit PIN is required to confirm transfers and bill payments.</p></div>
                   <span className={pinConfigured ? "text-xs font-semibold text-emerald-700" : "text-xs font-semibold text-amber-700"}>{pinConfigured ? 'Enabled' : 'Not set'}</span>
                 </div>
                 <form onSubmit={handleSaveTransactionPin} className="space-y-3">
                   <div><label htmlFor="pin-password" className="block text-xs font-semibold text-gray-700 mb-1">Current Sign-In Password</label><input id="pin-password" type="password" autoComplete="current-password" value={pinPassword} onChange={(e) => setPinPassword(e.target.value)} className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg" required /></div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div><label htmlFor="transaction-pin" className="block text-xs font-semibold text-gray-700 mb-1">New 6-Digit PIN</label><input id="transaction-pin" type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} pattern="[0-9]{6}" value={pinValue} onChange={(e) => setPinValue(e.target.value.replace(/\D/g, '').slice(0, 6))} className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg tracking-[0.35em]" required /></div>
-                    <div><label htmlFor="transaction-pin-confirm" className="block text-xs font-semibold text-gray-700 mb-1">Confirm PIN</label><input id="transaction-pin-confirm" type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} pattern="[0-9]{6}" value={pinConfirm} onChange={(e) => setPinConfirm(e.target.value.replace(/\D/g, '').slice(0, 6))} className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg tracking-[0.35em]" required /></div>
+                    <div><label htmlFor="transaction-pin" className="block text-xs font-semibold text-gray-700 mb-1">New 4-Digit PIN</label><input id="transaction-pin" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} pattern="[0-9]{4}" value={pinValue} onChange={(e) => setPinValue(e.target.value.replace(/\D/g, '').slice(0, 4))} className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg tracking-[0.35em]" required /></div>
+                    <div><label htmlFor="transaction-pin-confirm" className="block text-xs font-semibold text-gray-700 mb-1">Confirm PIN</label><input id="transaction-pin-confirm" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} pattern="[0-9]{4}" value={pinConfirm} onChange={(e) => setPinConfirm(e.target.value.replace(/\D/g, '').slice(0, 4))} className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg tracking-[0.35em]" required /></div>
                   </div>
                   <p className="text-[11px] text-gray-500">To change or reset your PIN, verify your sign-in password and create a new one.</p>
                   <button type="submit" disabled={pinSaving} className="px-5 py-2.5 rounded-lg bg-[#0167C2] hover:bg-[#00529B] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer">{pinSaving ? 'Saving...' : pinConfigured ? 'Update Transaction PIN' : 'Set Transaction PIN'}</button>
