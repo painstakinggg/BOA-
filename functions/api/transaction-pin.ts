@@ -1,6 +1,7 @@
 import { errorJson, first, json, run, type Env } from "../_shared/d1";
 import { requireSession, roleError, writeAuditLog } from "../_shared/auth";
 import { hashPassword, verifyPassword } from "../_shared/crypto";
+import { enforceAuthRateLimit } from "../_shared/rate-limit";
 
 interface Context { request: Request; env: Env; }
 
@@ -20,6 +21,8 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   if (session.response) return session.response;
   const forbidden = roleError(session.user, "customer");
   if (forbidden) return forbidden;
+  const limited = await enforceAuthRateLimit(request, env, { action: "transaction-pin", limit: 5, windowSeconds: 15 * 60 });
+  if (limited) return limited;
 
   let body: { currentPassword?: unknown; pin?: unknown; confirmPin?: unknown };
   try { body = await request.json() as typeof body; }
