@@ -35,7 +35,7 @@ async function findUserByIdentifier(env: Env, identifier: string, role: "custome
     env.DB,
     `SELECT u.*, r.name AS role_name
      FROM users u JOIN roles r ON u.role_id = r.id
-     WHERE (LOWER(u.email) = ? OR LOWER(u.username) = ?) AND r.name = ?`,
+     WHERE (LOWER(TRIM(u.email)) = ? OR LOWER(TRIM(u.username)) = ?) AND r.name = ?`,
     [identifier, identifier, role],
   );
 }
@@ -74,7 +74,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
 
   if (action === "demo-customer" && request.method === "POST") {
     const row = await findUserByIdentifier(env, "customer@meridiancrest.demo", "customer");
-    if (!row) return errorJson("Demo customer profile is unavailable.", 500);
+    if (!row) return errorJson("Customer profile is unavailable.", 500);
 
     const token = await createSession(env, row.id, "customer");
     await writeAuditLog(
@@ -278,7 +278,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       env.DB,
       `SELECT u.id, u.email FROM users u
        JOIN roles r ON u.role_id = r.id
-       WHERE (LOWER(u.email) = ? OR LOWER(u.username) = ?) AND r.name = 'customer'`,
+       WHERE (LOWER(TRIM(u.email)) = ? OR LOWER(TRIM(u.username)) = ?) AND r.name = 'customer'`,
       [identifier, identifier],
     );
     if (!user) {
@@ -319,7 +319,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       env.DB,
       `SELECT u.id, u.email FROM users u
        JOIN roles r ON u.role_id = r.id
-       WHERE (LOWER(u.email) = ? OR LOWER(u.username) = ?) AND r.name = 'customer'`,
+       WHERE (LOWER(TRIM(u.email)) = ? OR LOWER(TRIM(u.username)) = ?) AND r.name = 'customer'`,
       [identifier, identifier],
     );
     if (!user) return errorJson("Customer profile not found.", 404);
