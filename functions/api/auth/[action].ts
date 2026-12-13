@@ -108,6 +108,11 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "demo-customer" && request.method === "POST") {
+    // This sample-session shortcut is strictly limited to the named Cloudflare Pages Preview branch.
+    // CF_PAGES_BRANCH is injected by Pages and cannot be supplied by the request.
+    if (env.CF_PAGES_BRANCH !== "meridian-account-page") {
+      return errorJson("This sample account is available only in the authorized Preview environment.", 404);
+    }
     const row = await findUserByIdentifier(env, "customer@meridiancommercial.demo", "customer");
     if (!row) return errorJson("Customer profile is unavailable.", 500);
     const token = await createSession(env, row.id, "customer");
