@@ -172,9 +172,6 @@ export const CartPage: React.FC<CartPageProps> = ({ onContinueShopping, onCartUp
                 <div>
                   <p className="text-xs text-gray-500">Estimated Bundle Total</p>
                   <p className="text-xl font-bold tabular-nums text-black">{formatCurrency(total)}</p>
-                  <p className="text-[11px] text-gray-500 mt-0.5">
-                    Applications are recorded in this preview only. No real charges are made.
-                  </p>
                 </div>
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                   <button
