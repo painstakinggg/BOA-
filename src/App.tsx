@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { apiFetch, setAuthToken } from './lib/api.ts';
+import { apiFetch, getAuthToken, setAuthToken } from './lib/api.ts';
 import type { BankAccount, TransactionRecord, UserProfile } from './types/banking.ts';
 import { AuthView } from './components/AuthView.tsx';
 import { BankingShell } from './components/BankingShell.tsx';
@@ -21,6 +21,7 @@ import { AdminDashboard } from './components/AdminDashboard.tsx';
 
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [isRestoringSession, setIsRestoringSession] = useState<boolean>(() => Boolean(getAuthToken()));
   const [route, setRoute] = useState<CustomerRoute>('accounts');
   const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -47,6 +48,15 @@ export default function App() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!getAuthToken()) return;
+    let active = true;
+    apiFetch<{ user: UserProfile }>('/auth/me')
+      .then((res) => { if (active) setUser(res.user); })
+      .catch(() => { if (active) setAuthToken(null); })
+      .finally(() => { if (active) setIsRestoringSession(false); });
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     if (user && user.role === 'customer') {
       refreshCustomerState();
@@ -86,6 +96,10 @@ export default function App() {
     setRoute('account-details');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (isRestoringSession) {
+    return <div className="min-h-screen flex items-center justify-center bg-[#F4F5F7] text-sm text-gray-600">Restoring your session…</div>;
+  }
 
   if (!user) {
     return <AuthView onAuthenticated={handleAuthenticated} />;
