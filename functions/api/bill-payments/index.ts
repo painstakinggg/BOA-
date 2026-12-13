@@ -1,6 +1,7 @@
 import { all, batch, errorJson, first, json, type Env } from "../../_shared/d1";
 import { requireSession, roleError, writeAuditLog } from "../../_shared/auth";
 import { generateRefCode } from "../../_shared/crypto";
+import { verifyTransactionPin } from "../../_shared/transaction-pin";
 
 interface Context { request: Request; env: Env; }
 interface PaymentRow {
@@ -42,7 +43,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   const forbidden = roleError(session.user, "customer");
   if (forbidden) return forbidden;
 
-  let body: { billerId?: unknown; accountId?: unknown; amount?: unknown; scheduledDate?: unknown; memo?: unknown };
+  let body: { billerId?: unknown; accountId?: unknown; amount?: unknown; scheduledDate?: unknown; memo?: unknown; transactionPin?: unknown };
   try { body = await request.json() as typeof body; }
   catch { return errorJson("Invalid JSON request body.", 400); }
 
