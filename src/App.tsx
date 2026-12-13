@@ -26,7 +26,7 @@ const CUSTOMER_ROUTES: CustomerRoute[] = [
 ];
 
 function readRouteFromUrl(): { route: CustomerRoute; accountId: number | null } {
-  const segments = window.location.hash.replace(/^#\\/?/, '').split('/').filter(Boolean);
+  const segments = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const candidate = segments[0] as CustomerRoute | undefined;
   if (candidate === 'account-details') {
     const accountId = Number(segments[1]);
