@@ -97,7 +97,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
 
   const handleConfirmPayment = async () => {
     setError(null);
-    if (!/^\d{6}$/.test(transactionPin)) { setError('Enter your 6-digit Transaction PIN to confirm this payment.'); return; }
+    if (!/^\d{4}$/.test(transactionPin)) { setError('Enter your 4-digit Transaction PIN to confirm this payment.'); return; }
     setLoading(true);
     try {
       const res = await apiFetch<{ payment: any }>('/bill-payments', {
@@ -404,7 +404,7 @@ export const BillPayPage: React.FC<BillPayPageProps> = ({ accounts, onBalancesUp
                   </div>
                   <div>
                     <label htmlFor="bill-transaction-pin" className="block text-xs font-bold text-gray-700 mb-1">Transaction PIN</label>
-                    <input id="bill-transaction-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={6} pattern="[0-9]{6}" value={transactionPin} onChange={(e) => setTransactionPin(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="Enter 6-digit PIN" className="w-full max-w-xs px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg tracking-[0.35em]" />
+                    <input id="bill-transaction-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={4} pattern="[0-9]{4}" value={transactionPin} onChange={(e) => setTransactionPin(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="Enter 4-digit PIN" className="w-full max-w-xs px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg tracking-[0.35em]" />
                   </div>
                   <div className="flex items-center gap-3">
                     <button
