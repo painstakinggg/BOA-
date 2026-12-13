@@ -91,7 +91,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
         aria-hidden="true"
       />
       <aside className="relative w-full max-w-xs sm:max-w-sm bg-white h-full shadow-2xl flex flex-col z-10">
-        <div className="bg-gradient-to-r from-[#0B2033] via-[#173B57] to-[#2A817A] text-white px-5 py-4 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] text-white px-5 py-4 flex items-center justify-between">
           <div>
             <p className="text-base font-bold leading-tight">Hello, {user.greetingName}</p>
             <p className="text-xs text-white/85 mt-0.5">{user.membershipTier}</p>
@@ -140,7 +140,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
               onClose();
               onSignOut();
             }}
-            className="w-full px-5 py-4 flex items-center justify-between text-left text-sm font-semibold text-[#173B57] hover:bg-red-50 transition-colors cursor-pointer"
+            className="w-full px-5 py-4 flex items-center justify-between text-left text-sm font-semibold text-[#9E1B32] hover:bg-red-50 transition-colors cursor-pointer"
           >
             <span className="flex items-center gap-3">
               <LogOut className="w-4 h-4" />
