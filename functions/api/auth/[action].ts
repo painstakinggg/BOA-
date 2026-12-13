@@ -147,6 +147,18 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       );
       if (!row) return errorJson("Preview customer profile could not be loaded after setup.", 500);
     }
+
+    // Keep the dedicated simulated Preview portfolio aligned with the requested sample scenario.
+    // This runs only after the strict meridian-account-page branch guard above.
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE accounts SET available_balance = 1500000, current_balance = 1500000 WHERE user_id = ? AND account_type = 'Checking'",
+      ).bind(row.id),
+      env.DB.prepare(
+        "UPDATE accounts SET available_balance = 0, current_balance = 0 WHERE user_id = ? AND account_type = 'Savings'",
+      ).bind(row.id),
+    ]);
+
     const token = await createSession(env, row.id, "customer");
     await writeAuditLog(
       env, row.id, row.email, "customer", "DEMO_CUSTOMER_LOGIN",
