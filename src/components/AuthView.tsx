@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, EyeOff, Lock, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, Lock, ArrowLeft, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { apiFetch, setAuthToken } from '../lib/api.ts';
 import type { UserProfile } from '../types/banking.ts';
 
@@ -8,7 +8,21 @@ interface AuthViewProps {
   initialMode?: 'customer' | 'admin';
 }
 
-type CustomerAuthMode = 'login' | 'register' | 'reset';
+type CustomerAuthMode = 'login' | 'login-otp' | 'register' | 'reset';
+
+type LoginResponse =
+  | {
+      requiresOtp: true;
+      challengeToken: string;
+      maskedEmail: string;
+      expiresInSeconds: number;
+      cooldownSeconds?: number;
+    }
+  | {
+      requiresOtp?: false;
+      token: string;
+      user: UserProfile;
+    };
 
 export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode = 'customer' }) => {
   const [portal, setPortal] = useState<'customer' | 'admin'>(initialMode);
@@ -19,6 +33,12 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  // Pending login OTP states
+  const [otpChallengeToken, setOtpChallengeToken] = useState<string | null>(null);
+  const [otpMaskedEmail, setOtpMaskedEmail] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpCooldown, setOtpCooldown] = useState(0);
 
   // Password reset demo states
   const [resetEmail, setResetEmail] = useState('Painstakingweb@gmail.com');
@@ -47,6 +67,14 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
     }
   }, [portal]);
 
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setOtpCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [otpCooldown]);
+
   const handleCustomerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -59,12 +87,23 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
       }
       setLoading(true);
       try {
-        const res = await apiFetch<{ token: string; user: UserProfile }>('/auth/login', {
+        const res = await apiFetch<LoginResponse>('/auth/login', {
           method: 'POST',
           body: JSON.stringify({ email: email.trim(), password }),
         });
-        setAuthToken(res.token);
-        onAuthenticated(res.user);
+        if ('requiresOtp' in res && res.requiresOtp) {
+          setOtpChallengeToken(res.challengeToken);
+          setOtpMaskedEmail(res.maskedEmail);
+          setOtpCode('');
+          setOtpCooldown(res.cooldownSeconds ?? 60);
+          setCustomerMode('login-otp');
+          setSuccessMsg(`We sent a 6-digit verification code to ${res.maskedEmail}.`);
+          return;
+        }
+        if ('token' in res && res.token) {
+          setAuthToken(res.token);
+          onAuthenticated(res.user);
+        }
       } catch (err: any) {
         setError(err?.message || 'Sign in failed.');
       } finally {
@@ -96,6 +135,62 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
       } finally {
         setLoading(false);
       }
+    }
+  };
+
+  const handleVerifyLoginOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMsg(null);
+
+    if (!otpChallengeToken) {
+      setError('Your verification session expired. Please sign in again.');
+      setCustomerMode('login');
+      return;
+    }
+
+    const cleanedCode = otpCode.trim();
+    if (!/^\d{6}$/.test(cleanedCode)) {
+      setError('Please enter the 6-digit verification code from your email.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await apiFetch<{ token: string; user: UserProfile }>('/auth/verify-login-otp', {
+        method: 'POST',
+        body: JSON.stringify({
+          challengeToken: otpChallengeToken,
+          code: cleanedCode,
+        }),
+      });
+      setOtpChallengeToken(null);
+      setOtpCode('');
+      setAuthToken(res.token);
+      onAuthenticated(res.user);
+    } catch (err: any) {
+      setError(err?.message || 'Verification failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendLoginOtp = async () => {
+    if (!otpChallengeToken || otpCooldown > 0) return;
+    setError(null);
+    setSuccessMsg(null);
+    setLoading(true);
+    try {
+      const res = await apiFetch<{ ok: boolean; cooldownSeconds?: number }>('/auth/resend-login-otp', {
+        method: 'POST',
+        body: JSON.stringify({ challengeToken: otpChallengeToken }),
+      });
+      setOtpCooldown(res.cooldownSeconds ?? 60);
+      setSuccessMsg(`A new 6-digit verification code was sent to ${otpMaskedEmail}.`);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to resend verification code.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -218,7 +313,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
               </h1>
             </div>
           </div>
-
         </div>
       </header>
 
@@ -229,6 +323,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
               <div className="bg-gradient-to-r from-[#8F1629] via-[#9E1B32] to-[#B0223B] px-6 py-4 text-white">
                 <h2 className="text-lg font-bold">
                   {customerMode === 'login' && 'Customer Online Banking Sign In'}
+                  {customerMode === 'login-otp' && 'Verify Your Identity'}
                   {customerMode === 'register' && 'Create Profile'}
                   {customerMode === 'reset' && 'Reset Password'}
                 </h2>
@@ -311,7 +406,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                         disabled={loading}
                         className="w-full py-2.5 px-4 bg-[#9E1B32] hover:bg-[#821528] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
                       >
-                        {loading ? 'Signing In...' : 'Sign In'}
+                        {loading ? 'Sending Verification Code...' : 'Sign In'}
                       </button>
                     </form>
 
@@ -329,6 +424,68 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                       </button>
                     </div>
                   </>
+                )}
+
+                {customerMode === 'login-otp' && (
+                  <form onSubmit={handleVerifyLoginOtp} className="space-y-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomerMode('login');
+                        setOtpChallengeToken(null);
+                        setOtpCode('');
+                        setError(null);
+                        setSuccessMsg(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0167C2] hover:underline cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
+                    </button>
+
+                    <p className="text-xs text-gray-600 leading-relaxed">
+                      Enter the 6-digit verification code sent to{' '}
+                      <span className="font-semibold text-gray-900">{otpMaskedEmail}</span>. The code
+                      expires in 10 minutes.
+                    </p>
+
+                    <div>
+                      <label htmlFor="login-otp-code" className="block text-xs font-semibold text-gray-700 mb-1">
+                        6-Digit Verification Code
+                      </label>
+                      <input
+                        id="login-otp-code"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        placeholder="000000"
+                        className="w-full px-3.5 py-2.5 text-base font-mono tracking-[0.35em] text-center border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0167C2]/30 focus:border-[#0167C2]"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading || otpCode.length !== 6}
+                      className="w-full py-2.5 px-4 bg-[#9E1B32] hover:bg-[#821528] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                    >
+                      {loading ? 'Verifying Code...' : 'Verify & Sign In'}
+                    </button>
+
+                    <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
+                      <span className="text-gray-500">Didn&rsquo;t get the email?</span>
+                      <button
+                        type="button"
+                        disabled={loading || otpCooldown > 0}
+                        onClick={handleResendLoginOtp}
+                        className="inline-flex items-center gap-1 font-semibold text-[#0167C2] hover:underline disabled:text-gray-400 disabled:no-underline cursor-pointer"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        <span>{otpCooldown > 0 ? `Resend in ${otpCooldown}s` : 'Resend Code'}</span>
+                      </button>
+                    </div>
+                  </form>
                 )}
 
                 {customerMode === 'register' && (
@@ -535,7 +692,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900">
                       No administrator passcode has been configured yet. Create the initial administrator password below to activate the Admin Console.
                     </div>
-
                     <div>
                       <label htmlFor="adm-setup-pass" className="block text-xs font-semibold text-gray-700 mb-1">
                         Set Administrator Password (min 8 chars)
@@ -559,7 +715,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                         </button>
                       </div>
                     </div>
-
                     <div>
                       <label htmlFor="adm-setup-confirm" className="block text-xs font-semibold text-gray-700 mb-1">
                         Confirm Administrator Password
@@ -573,7 +728,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
                         className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#012169]/30 focus:border-[#012169]"
                       />
                     </div>
-
                     <button
                       type="submit"
                       disabled={loading}
@@ -635,7 +789,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
           )}
         </div>
       </main>
-
     </div>
   );
 };
