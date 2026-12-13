@@ -32,7 +32,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   const pin = typeof body.pin === "string" ? body.pin : "";
   const confirmPin = typeof body.confirmPin === "string" ? body.confirmPin : "";
   if (!currentPassword) return errorJson("Enter your sign-in password to verify this change.", 400);
-  if (!/^\d{6}$/.test(pin)) return errorJson("Your Transaction PIN must contain exactly 6 digits.", 400);
+  if (!/^\d{4}$/.test(pin)) return errorJson("Your Transaction PIN must contain exactly 6 digits.", 400);
   if (pin !== confirmPin) return errorJson("The Transaction PIN entries do not match.", 400);
 
   const user = await first<{ password_hash: string | null }>(
