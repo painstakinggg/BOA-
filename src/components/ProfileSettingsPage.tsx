@@ -401,12 +401,12 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                 <h3 className="text-sm font-bold text-gray-900">Account Services FAQ</h3>
                 <div className="space-y-2.5 text-xs">
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <p className="font-bold text-gray-900">Are transfers processed through external banks?</p>
-                    <p className="text-gray-600 mt-1">No. Transfers update the account activity displayed here; they do not contact external banks or payment networks.</p>
+                    <p className="font-bold text-gray-900">Can I transfer money to another bank?</p>
+                    <p className="text-gray-600 mt-1">Transfers record activity in the account shown here. They do not send money to another bank.</p>
                   </div>
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <p className="font-bold text-gray-900">Do transfers and bill payments update balances?</p>
-                    <p className="text-gray-600 mt-1">Transfers, Zelle®-style payments, Bill Pay, and Check Deposits update the balances and transaction history displayed in your account. They do not send funds to external accounts.</p>
+                    <p className="font-bold text-gray-900">What happens when I use transfers, Bill Pay, or Check Deposits?</p>
+                    <p className="text-gray-600 mt-1">These actions update the balances and transaction history displayed in your account. They do not send payments or deposits to external accounts.</p>
                   </div>
                   <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
                     <p className="font-bold text-gray-900">How do I access the Administrator Console?</p>
