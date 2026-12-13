@@ -12,7 +12,7 @@ export async function seedCustomerPortfolio(env: Env, userId: number): Promise<v
   const accountInsert = `INSERT INTO accounts
     (user_id, institution_name, account_type, nickname, masked_number, available_balance,
      current_balance, credit_limit, apy_or_apr, status, created_at)
-    VALUES (?, 'Meridian Crest Bank', ?, ?, ?, ?, ?, ?, ?, 'Active', ?)
+    VALUES (?, 'Meridian Commercial Bank', ?, ?, ?, ?, ?, ?, ?, 'Active', ?)
     RETURNING id`;
 
   const ccId = await insertId(env, accountInsert, [
@@ -56,7 +56,7 @@ export async function seedCustomerPortfolio(env: Env, userId: number): Promise<v
 
   const recipients = [
     ["Maya Lin", "maya.lin@example.demo", "(555) 390-1122", "Pacific Federal Demo", "•••• 8812"],
-    ["Marcus Vance", "m.vance@example.demo", "(555) 742-9088", "Meridian Crest Bank", "•••• 3304"],
+    ["Marcus Vance", "m.vance@example.demo", "(555) 742-9088", "Meridian Commercial Bank", "•••• 3304"],
     ["Claire Sterling", "claire.s@example.demo", "(555) 602-4519", "Summit Credit Union Demo", "•••• 1940"],
   ] as const;
   for (const recipient of recipients) {
