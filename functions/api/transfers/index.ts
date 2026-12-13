@@ -1,6 +1,7 @@
 import { all, batch, errorJson, type Env } from "../../_shared/d1";
 import { requireSession, roleError, writeAuditLog } from "../../_shared/auth";
 import { generateRefCode } from "../../_shared/crypto";
+import { verifyTransactionPin } from "../../_shared/transaction-pin";
 
 interface Context { request: Request; env: Env; }
 interface AccountRow {
@@ -71,11 +72,15 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   const rawAmount = typeof body?.amount === "number" ? body.amount : Number(body?.amount);
   const amount = Number.isFinite(rawAmount) && rawAmount > 0 ? Math.round(rawAmount * 100) / 100 : null;
   const memo = typeof body?.memo === "string" ? body.memo.trim().slice(0, 140) : "";
+  const transactionPin = body?.transactionPin;
 
   if (!amount || amount > 250000) return errorJson("Please enter a valid simulated transfer amount greater than $0.00.", 400);
   if (kind === "internal" && !destinationId) return errorJson("Please select a destination account.", 400);
   if (kind === "internal" && sourceId === destinationId) return errorJson("Source and destination accounts cannot be the same.", 400);
   if (kind === "zelle" && !recipientId) return errorJson("Please select a Zelle® demonstration recipient.", 400);
+
+  const pinError = await verifyTransactionPin(env, session.user.id, transactionPin);
+  if (pinError) return pinError;
 
   const source = await env.DB.prepare("SELECT * FROM accounts WHERE id=? AND user_id=?")
     .bind(sourceId, session.user.id).first<AccountRow>();
