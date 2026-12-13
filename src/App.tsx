@@ -53,6 +53,7 @@ export default function App() {
   const [route, setRoute] = useState<CustomerRoute>(initialRoute.route);
   const [selectedAccountId, setSelectedAccountId] = useState<number | null>(initialRoute.accountId);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isPageLoading, setIsPageLoading] = useState(false);
 
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
   const [recentTransactions, setRecentTransactions] = useState<TransactionRecord[]>([]);
@@ -128,7 +129,13 @@ export default function App() {
     setIsMenuOpen(false);
   };
 
+  const showPageLoader = () => {
+    setIsPageLoading(true);
+    window.setTimeout(() => setIsPageLoading(false), 260);
+  };
+
   const handleNavigate = (nextRoute: CustomerRoute) => {
+    if (nextRoute !== route) showPageLoader();
     setRoute(nextRoute);
     if (nextRoute !== 'account-details') setSelectedAccountId(null);
     window.location.hash = routeHash(nextRoute, nextRoute === 'account-details' ? selectedAccountId : null);
@@ -137,6 +144,7 @@ export default function App() {
   };
 
   const handleViewAccount = (accountId: number) => {
+    showPageLoader();
     setSelectedAccountId(accountId);
     setRoute('account-details');
     window.location.hash = routeHash('account-details', accountId);
@@ -157,6 +165,11 @@ export default function App() {
 
   return (
     <>
+      {isPageLoading && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#F4F5F7]/80 backdrop-blur-[2px]" role="status" aria-label="Loading page">
+          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#D8DCE3] border-t-[#9E1B32]" />
+        </div>
+      )}
       <BankingShell
         user={user}
         currentRoute={route}
