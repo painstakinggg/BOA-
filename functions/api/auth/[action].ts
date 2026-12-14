@@ -108,8 +108,57 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "demo-customer" && request.method === "POST") {
-    const row = await findUserByIdentifier(env, "customer@meridiancrest.demo", "customer");
-    if (!row) return errorJson("Customer profile is unavailable.", 500);
+    // This sample-session shortcut is strictly limited to the named Cloudflare Pages Preview branch.
+    // CF_PAGES_BRANCH is injected by Pages and cannot be supplied by the request.
+    if (env.CF_PAGES_BRANCH !== "meridian-account-page") {
+      return errorJson("This sample account is available only in the authorized Preview environment.", 404);
+    }
+    // Use a dedicated Preview customer identity; never reuse or sign in as an unrelated seeded user.
+    let row = await findUserByIdentifier(env, "preview.customer@meridiancommercial.demo", "customer");
+    if (!row) {
+      const role = await first<{ id: number }>(env.DB, "SELECT id FROM roles WHERE name = 'customer'");
+      if (!role) return errorJson("Customer role is not configured in this Preview database.", 500);
+      const now = new Date().toISOString();
+      const created = await first<{ id: number }>(
+        env.DB,
+        `INSERT INTO users (
+          email, username, full_name, greeting_name, phone, address_line, city, state, postal_code,
+          password_hash, role_id, membership_tier, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)
+        RETURNING id`,
+        [
+          "preview.customer@meridiancommercial.demo", "preview.customer", "Jordan Mercer", "Jordan",
+          "(555) 234-8910", "450 Market Street, Suite 1200", "San Francisco", "CA", "94105",
+          role.id, "Preferred Rewards Member", now, now,
+        ],
+      );
+      if (!created) return errorJson("Preview customer profile could not be created.", 500);
+      try {
+        await seedCustomerPortfolio(env, Number(created.id));
+      } catch {
+        await run(env.DB, "DELETE FROM users WHERE id = ?", [created.id]);
+        return errorJson("Preview customer account setup failed. Please try again.", 500);
+      }
+      row = await first<UserRow>(
+        env.DB,
+        `SELECT u.*, r.name AS role_name
+         FROM users u JOIN roles r ON u.role_id = r.id WHERE u.id = ?`,
+        [created.id],
+      );
+      if (!row) return errorJson("Preview customer profile could not be loaded after setup.", 500);
+    }
+
+    // Keep the dedicated simulated Preview portfolio aligned with the requested sample scenario.
+    // This runs only after the strict meridian-account-page branch guard above.
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE accounts SET available_balance = 1500000, current_balance = 1500000 WHERE user_id = ? AND account_type = 'Checking'",
+      ).bind(row.id),
+      env.DB.prepare(
+        "UPDATE accounts SET available_balance = 0, current_balance = 0 WHERE user_id = ? AND account_type IN ('Savings', 'Credit Card')",
+      ).bind(row.id),
+    ]);
+
     const token = await createSession(env, row.id, "customer");
     await writeAuditLog(
       env, row.id, row.email, "customer", "DEMO_CUSTOMER_LOGIN",
@@ -147,8 +196,8 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       return errorJson("Incorrect password.", 401);
     }
 
-    if (!env.RESEND_API_KEY?.trim()) {
-      return errorJson("Email verification delivery is not configured on this environment.", 503);
+    if (!env.BREVO_API_KEY?.trim()) {
+      return errorJson("Brevo email verification is not configured on this environment.", 503);
     }
 
     const code = generateSixDigitOtp();
@@ -266,8 +315,8 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "resend-login-otp" && request.method === "POST") {
-    if (!env.RESEND_API_KEY?.trim()) {
-      return errorJson("Email verification delivery is not configured on this environment.", 503);
+    if (!env.BREVO_API_KEY?.trim()) {
+      return errorJson("Brevo email verification is not configured on this environment.", 503);
     }
 
     let body: { challengeToken?: unknown };

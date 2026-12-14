@@ -529,7 +529,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
           <div className="bg-white rounded-xl max-w-lg w-full shadow-2xl overflow-hidden">
             <div className="bg-[#012169] px-5 py-4 text-white flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold">Bank of America — Account Statement</h3>
+                <h3 className="text-sm font-bold">Meridian Commercial Bank — Account Statement</h3>
                 <p className="text-xs text-blue-200">{viewingStatement.periodLabel}</p>
               </div>
               <button type="button" onClick={() => setViewingStatement(null)} className="p-1 hover:bg-white/15 rounded-full cursor-pointer">

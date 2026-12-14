@@ -27,12 +27,12 @@ VALUES
    'Protect principal from rate fluctuations with a fixed 12-month maturity term and predictable monthly or maturity interest payouts.',
    '["4.85% APY locked for full 12-month term","No market volatility exposure","Automatic renewal grace window of 10 days"]',
    '["Minimum $1,000 simulated opening deposit","Flexible interest disbursement schedule","Dedicated maturity reminders"]',
-   'Available to existing Meridian Crest checking or savings holders.', '4.85% APY', '$0', 1000, 0),
+   'Available to existing Meridian Commercial checking or savings holders.', '4.85% APY', '$0', 1000, 0),
   (5, 'Wealth & Loans', 'Identity & Credit Shield Plus', 'Comprehensive dark-web, credit bureau, and wire alert suite',
    'An optional simulated protection package adding proactive credit score monitoring, instant wire threshold verification, and document vaulting.',
    '["Three-bureau simulated score change alerts","Real-time high-value transfer confirmation prompts","Encrypted digital statement archive"]',
    '["Monthly simulated credit health report","Lost wallet rapid card replacement workflow","Dedicated priority support queue"]',
-   'Open to all active Meridian Crest Bank demonstration customers.', 'Flat Monthly Plan', '$12.00 / mo', 12, 0),
+   'Open to all active Meridian Commercial Bank demonstration customers.', 'Flat Monthly Plan', '$12.00 / mo', 12, 0),
   (6, 'Wealth & Loans', 'Meridian Travel & Concierge Pass', 'Airport lounge access and travel protection add-on',
    'Pair with any Meridian Premier Visa or Checking account for worldwide lounge passes, rental collision waivers, and priority travel support.',
    '["6 complimentary global lounge visits per year","Trip delay and baggage protection coverage","Zero-fee foreign currency exchange guidance"]',
@@ -43,19 +43,19 @@ INSERT INTO users
   (id, email, username, full_name, greeting_name, phone, address_line, city, state, postal_code,
    password_hash, role_id, membership_tier, created_at, updated_at)
 VALUES
-  (1, 'customer@meridiancrest.demo', 'demo.customer', 'Jordan Mercer', 'Customer',
+  (1, 'customer@meridiancommercial.demo', 'demo.customer', 'Jordan Mercer', 'Customer',
    '(555) 234-8910', '450 Market Street, Suite 1200', 'San Francisco', 'CA', '94105',
    NULL, 1, 'Preferred Rewards Member', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z'),
-  (2, 'admin@meridiancrest.demo', 'bank.admin', 'Operations Administrator', 'Admin',
+  (2, 'admin@meridiancommercial.demo', 'bank.admin', 'Operations Administrator', 'Admin',
    '(555) 100-0001', '100 Meridian Plaza, Floor 14', 'San Francisco', 'CA', '94105',
    NULL, 2, 'Administrator', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');
 
 INSERT INTO accounts
   (id, user_id, institution_name, account_type, nickname, masked_number, available_balance, current_balance, credit_limit, apy_or_apr, status, created_at)
 VALUES
-  (1, 1, 'Meridian Crest Bank', 'Credit Card', 'Credit Card Visa - 6788', '•••• 6788', 12534.22, 2465.78, 15000, '18.99% APR', 'Active', '2026-12-01T00:00:00.000Z'),
-  (2, 1, 'Meridian Crest Bank', 'Savings', 'Advantage Savings - 2388', '•••• 2388', 227476.78, 227476.78, NULL, '4.15% APY', 'Active', '2026-12-01T00:00:00.000Z'),
-  (3, 1, 'Meridian Crest Bank', 'Checking', 'Advantage Checking - 4102', '•••• 4102', 14820.45, 14965.45, NULL, '0.45% APY', 'Active', '2026-12-01T00:00:00.000Z');
+  (1, 1, 'Meridian Commercial Bank', 'Credit Card', 'Credit Card Visa - 6788', '•••• 6788', 12534.22, 2465.78, 15000, '18.99% APR', 'Active', '2026-12-01T00:00:00.000Z'),
+  (2, 1, 'Meridian Commercial Bank', 'Savings', 'Advantage Savings - 2388', '•••• 2388', 227476.78, 227476.78, NULL, '4.15% APY', 'Active', '2026-12-01T00:00:00.000Z'),
+  (3, 1, 'Meridian Commercial Bank', 'Checking', 'Advantage Checking - 4102', '•••• 4102', 14820.45, 14965.45, NULL, '0.45% APY', 'Active', '2026-12-01T00:00:00.000Z');
 
 INSERT INTO transactions
   (account_id, user_id, tx_type, category, merchant_or_title, description, amount, direction, status, balance_after, reference_code, is_simulated, occurred_at)
@@ -77,7 +77,7 @@ VALUES
 
 INSERT INTO recipients (user_id, name, email, phone, bank_name, account_ending, is_zelle_enrolled, created_at) VALUES
   (1, 'Maya Lin', 'maya.lin@example.demo', '(555) 390-1122', 'Pacific Federal Demo', '•••• 8812', 1, '2026-12-01T00:00:00.000Z'),
-  (1, 'Marcus Vance', 'm.vance@example.demo', '(555) 742-9088', 'Meridian Crest Bank', '•••• 3304', 1, '2026-12-01T00:00:00.000Z'),
+  (1, 'Marcus Vance', 'm.vance@example.demo', '(555) 742-9088', 'Meridian Commercial Bank', '•••• 3304', 1, '2026-12-01T00:00:00.000Z'),
   (1, 'Claire Sterling', 'claire.s@example.demo', '(555) 602-4519', 'Summit Credit Union Demo', '•••• 1940', 1, '2026-12-01T00:00:00.000Z');
 
 INSERT INTO billers (id, user_id, name, category, account_number_masked, default_amount, auto_pay_enabled, due_day, created_at) VALUES
@@ -124,15 +124,15 @@ INSERT INTO users
   (id, email, username, full_name, greeting_name, phone, address_line, city, state, postal_code,
    password_hash, role_id, membership_tier, created_at, updated_at)
 VALUES
-  (3, 'alex.rivera@meridiancrest.demo', 'alex.rivera', 'Alex Rivera', 'Alex',
+  (3, 'alex.rivera@meridiancommercial.demo', 'alex.rivera', 'Alex Rivera', 'Alex',
    '(555) 819-4421', '780 Pine Avenue, Apt 4B', 'Seattle', 'WA', '98101',
    NULL, 1, 'Preferred Rewards Gold', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');
 
 INSERT INTO accounts
   (id, user_id, institution_name, account_type, nickname, masked_number, available_balance, current_balance, credit_limit, apy_or_apr, status, created_at)
 VALUES
-  (4, 3, 'Meridian Crest Bank', 'Checking', 'Alex Everyday Checking - 9104', '•••• 9104', 8420.15, 8420.15, NULL, '0.45% APY', 'Active', '2026-12-01T00:00:00.000Z'),
-  (5, 3, 'Meridian Crest Bank', 'Savings', 'Alex Reserve Savings - 5519', '•••• 5519', 41250.00, 41250.00, NULL, '4.15% APY', 'Active', '2026-12-01T00:00:00.000Z');
+  (4, 3, 'Meridian Commercial Bank', 'Checking', 'Alex Everyday Checking - 9104', '•••• 9104', 8420.15, 8420.15, NULL, '0.45% APY', 'Active', '2026-12-01T00:00:00.000Z'),
+  (5, 3, 'Meridian Commercial Bank', 'Savings', 'Alex Reserve Savings - 5519', '•••• 5519', 41250.00, 41250.00, NULL, '4.15% APY', 'Active', '2026-12-01T00:00:00.000Z');
 
 INSERT INTO rewards (user_id, points_balance, tier, next_tier, points_to_next_tier)
 VALUES (3, 18400, 'Preferred Rewards Gold', 'Preferred Rewards Platinum', 6600);

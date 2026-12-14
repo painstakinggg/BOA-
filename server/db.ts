@@ -362,7 +362,7 @@ function seedInitialData(): void {
           'Flexible interest disbursement schedule',
           'Dedicated maturity reminders'
         ]),
-        'Available to existing Meridian Crest checking or savings holders.',
+        'Available to existing Meridian Commercial checking or savings holders.',
         '4.85% APY',
         '$0',
         1000,
@@ -383,7 +383,7 @@ function seedInitialData(): void {
           'Lost wallet rapid card replacement workflow',
           'Dedicated priority support queue'
         ]),
-        'Open to all active Meridian Crest Bank demonstration customers.',
+        'Open to all active Meridian Commercial Bank demonstration customers.',
         'Flat Monthly Plan',
         '$12.00 / mo',
         12,
@@ -422,7 +422,7 @@ function seedInitialData(): void {
 
   const existingDemoUser = db
     .prepare('SELECT id FROM users WHERE email = ?')
-    .get('customer@meridiancrest.demo') as { id: number } | undefined;
+    .get('customer@meridiancommercial.demo') as { id: number } | undefined;
 
   if (!existingDemoUser) {
     const now = new Date().toISOString();
@@ -434,7 +434,7 @@ function seedInitialData(): void {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
-        'customer@meridiancrest.demo',
+        'customer@meridiancommercial.demo',
         'demo.customer',
         'Jordan Mercer',
         'Customer',
@@ -456,7 +456,7 @@ function seedInitialData(): void {
 
   const existingSecondCustomer = db
     .prepare('SELECT id FROM users WHERE email = ?')
-    .get('alex.rivera@meridiancrest.demo') as { id: number } | undefined;
+    .get('alex.rivera@meridiancommercial.demo') as { id: number } | undefined;
 
   if (!existingSecondCustomer) {
     const now = new Date().toISOString();
@@ -468,7 +468,7 @@ function seedInitialData(): void {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
-        'alex.rivera@meridiancrest.demo',
+        'alex.rivera@meridiancommercial.demo',
         'alex.rivera',
         'Alex Rivera',
         'Alex',
@@ -490,10 +490,10 @@ function seedInitialData(): void {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', ?)`
     );
     const chk2 = Number(
-      insertAcc.run(user2Id, 'Meridian Crest Bank', 'Checking', 'Alex Everyday Checking - 9104', '•••• 9104', 8420.15, 8420.15, null, '0.45% APY', now).lastInsertRowid
+      insertAcc.run(user2Id, 'Meridian Commercial Bank', 'Checking', 'Alex Everyday Checking - 9104', '•••• 9104', 8420.15, 8420.15, null, '0.45% APY', now).lastInsertRowid
     );
     const sav2 = Number(
-      insertAcc.run(user2Id, 'Meridian Crest Bank', 'Savings', 'Alex Reserve Savings - 5519', '•••• 5519', 41250.00, 41250.00, null, '4.15% APY', now).lastInsertRowid
+      insertAcc.run(user2Id, 'Meridian Commercial Bank', 'Savings', 'Alex Reserve Savings - 5519', '•••• 5519', 41250.00, 41250.00, null, '4.15% APY', now).lastInsertRowid
     );
     db.prepare(
       `INSERT INTO rewards (user_id, points_balance, tier, next_tier, points_to_next_tier) VALUES (?, ?, ?, ?, ?)`
@@ -521,7 +521,7 @@ function seedInitialData(): void {
         password_hash, role_id, membership_tier, created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
-      'admin@meridiancrest.demo',
+      'admin@meridiancommercial.demo',
       'bank.admin',
       'Operations Administrator',
       'Admin',
@@ -550,7 +550,7 @@ export function seedCustomerPortfolio(userId: number): void {
   const ccId = Number(
     insertAcc.run(
       userId,
-      'Meridian Crest Bank',
+      'Meridian Commercial Bank',
       'Credit Card',
       'Credit Card Visa - 6788',
       '•••• 6788',
@@ -566,7 +566,7 @@ export function seedCustomerPortfolio(userId: number): void {
   const savId = Number(
     insertAcc.run(
       userId,
-      'Meridian Crest Bank',
+      'Meridian Commercial Bank',
       'Savings',
       'Advantage Savings - 2388',
       '•••• 2388',
@@ -582,7 +582,7 @@ export function seedCustomerPortfolio(userId: number): void {
   const chkId = Number(
     insertAcc.run(
       userId,
-      'Meridian Crest Bank',
+      'Meridian Commercial Bank',
       'Checking',
       'Advantage Checking - 4102',
       '•••• 4102',
@@ -629,7 +629,7 @@ export function seedCustomerPortfolio(userId: number): void {
      VALUES (?, ?, ?, ?, ?, ?, 1, ?)`
   );
   insertRecip.run(userId, 'Maya Lin', 'maya.lin@example.demo', '(555) 390-1122', 'Pacific Federal Demo', '•••• 8812', now);
-  insertRecip.run(userId, 'Marcus Vance', 'm.vance@example.demo', '(555) 742-9088', 'Meridian Crest Bank', '•••• 3304', now);
+  insertRecip.run(userId, 'Marcus Vance', 'm.vance@example.demo', '(555) 742-9088', 'Meridian Commercial Bank', '•••• 3304', now);
   insertRecip.run(userId, 'Claire Sterling', 'claire.s@example.demo', '(555) 602-4519', 'Summit Credit Union Demo', '•••• 1940', now);
 
   // Billers

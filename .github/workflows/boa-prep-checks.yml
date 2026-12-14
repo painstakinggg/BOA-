@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - cloudflare-pages-functions-prep
+      - meridian-account-page
   pull_request:
     branches:
       - cloudflare-pages-functions-prep

@@ -167,7 +167,7 @@ export const OpenAccountPage: React.FC<OpenAccountPageProps> = ({ onBack, onAcco
               <div className="bg-gray-50 rounded-xl p-4 space-y-2.5 text-sm border border-gray-200">
                 <div className="flex justify-between">
                   <span className="text-gray-500">Institution</span>
-                  <span className="font-semibold text-gray-900">Bank of America</span>
+                  <span className="font-semibold text-gray-900">Meridian Commercial Bank</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-500">Account Type</span>

@@ -147,8 +147,11 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({ accounts }) 
                 <span>{selectedTx.merchantOrTitle}</span>
                 <span className="tabular-nums">{selectedTx.direction === 'credit' ? '+' : '-'}{formatCurrency(selectedTx.amount)}</span>
               </div>
-              <div className="flex justify-between"><span className="text-gray-500">Account</span><span>{selectedTx.accountNickname}</span></div>
+              <div className="flex justify-between"><span className="text-gray-500">Recipient</span><span>{selectedTx.recipientName || selectedTx.accountNickname}</span></div>
+              <div className="flex justify-between"><span className="text-gray-500">Account</span><span>{selectedTx.accountMaskedNumber || selectedTx.accountNickname}</span></div>
+              {selectedTx.txType.toLowerCase().includes("fedwire") && <div className="flex justify-between"><span className="text-gray-500">Transfer Network</span><span>Fedwire</span></div>}
               <div className="flex justify-between"><span className="text-gray-500">Date</span><span>{formatDateTime(selectedTx.occurredAt)}</span></div>
+              <div className="flex justify-between"><span className="text-gray-500">Status</span><span className="font-semibold text-amber-700">{selectedTx.status}</span></div>
               <div className="flex justify-between"><span className="text-gray-500">Reference</span><span className="font-mono">{selectedTx.referenceCode}</span></div>
               <div className="flex justify-between"><span className="text-gray-500">Balance After</span><span className="tabular-nums">{formatCurrency(selectedTx.balanceAfter)}</span></div>
               <p className="pt-2 text-gray-600">{selectedTx.description}</p>

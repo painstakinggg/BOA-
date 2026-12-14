@@ -3,18 +3,21 @@ import { requireSession, roleError } from "../_shared/auth";
 
 interface Context { request: Request; env: Env; }
 interface TransactionRow {
+  recipient_name: string; account_masked_number: string;
   id: number; account_id: number; account_nickname?: string; user_id: number;
   tx_type: string; category: string; merchant_or_title: string; description: string;
-  amount: number; direction: string; status: string; balance_after: number;
+  amount: number; direction: string; status?: string | null; balance_after: number;
   reference_code: string; is_simulated: number; occurred_at: string;
 }
 function formatTransaction(row: TransactionRow) {
   return {
     id: row.id, accountId: row.account_id,
     accountNickname: row.account_nickname || undefined, userId: row.user_id,
+    recipientName: row.recipient_name, accountMaskedNumber: row.account_masked_number,
     txType: row.tx_type, category: row.category, merchantOrTitle: row.merchant_or_title,
     description: row.description, amount: Number(row.amount), direction: row.direction,
-    status: row.status, balanceAfter: Number(row.balance_after),
+    ...(row.status == null ? {} : { status: row.status }),
+    balanceAfter: Number(row.balance_after),
     referenceCode: row.reference_code, isSimulated: Boolean(row.is_simulated),
     occurredAt: row.occurred_at,
   };
@@ -32,8 +35,8 @@ export async function onRequestGet({ request, env }: Context): Promise<Response>
   const dateFrom = (url.searchParams.get("dateFrom") || "").trim();
   const dateTo = (url.searchParams.get("dateTo") || "").trim();
 
-  let sql = `SELECT t.*, a.nickname AS account_nickname
-    FROM transactions t JOIN accounts a ON t.account_id = a.id
+  let sql = `SELECT t.*, a.nickname AS account_nickname, a.masked_number AS account_masked_number, u.full_name AS recipient_name
+    FROM transactions t JOIN accounts a ON t.account_id = a.id JOIN users u ON u.id = t.user_id
     WHERE t.user_id = ?`;
   const values: unknown[] = [session.user.id];
 

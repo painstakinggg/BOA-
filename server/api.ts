@@ -196,7 +196,7 @@ export function createApiRouter(): express.Router {
       .prepare(
         `SELECT u.*, r.name as role_name FROM users u JOIN roles r ON u.role_id = r.id WHERE u.email = ? AND r.name = 'customer'`
       )
-      .get('customer@meridiancrest.demo') as any;
+      .get('customer@meridiancommercial.demo') as any;
 
     if (!row) {
       res.status(500).json({ error: 'Customer profile is unavailable.' });
@@ -573,7 +573,7 @@ export function createApiRouter(): express.Router {
       const accRes = db
         .prepare(
           `INSERT INTO accounts (user_id, institution_name, account_type, nickname, masked_number, available_balance, current_balance, credit_limit, apy_or_apr, status, created_at)
-           VALUES (?, 'Meridian Crest Bank', ?, ?, ?, ?, ?, ?, ?, 'Active', ?)`
+           VALUES (?, 'Meridian Commercial Bank', ?, ?, ?, ?, ?, ?, ?, 'Active', ?)`
         )
         .run(req.authUser!.id, accountType, fullNickname, masked, availBal, currBal, creditLimit, apyOrApr, now);
       const newAccountId = Number(accRes.lastInsertRowid);
@@ -1977,7 +1977,7 @@ export function createApiRouter(): express.Router {
       const ins = db
         .prepare(
           `INSERT INTO accounts (user_id, institution_name, account_type, nickname, masked_number, available_balance, current_balance, credit_limit, apy_or_apr, status, created_at)
-           VALUES (?, 'Meridian Crest Bank', ?, ?, ?, ?, ?, ?, ?, 'Active', ?)`
+           VALUES (?, 'Meridian Commercial Bank', ?, ?, ?, ?, ?, ?, ?, 'Active', ?)`
         )
         .run(userId, accountType, fullNickname, `•••• ${last4}`, avail, initialBalance, creditLimit, apyOrApr, now);
 

@@ -309,7 +309,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialMode
             </div>
             <div>
               <h1 className="text-base sm:text-lg font-bold text-gray-900 leading-tight whitespace-nowrap">
-                Bank of America
+                BOA TREASURY
               </h1>
             </div>
           </div>

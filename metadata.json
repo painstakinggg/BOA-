@@ -1,6 +1,6 @@
 {
-  "name": "Meridian Crest Bank — Online Banking Demo",
-  "description": "A complete responsive online banking demonstration web application featuring simulated accounts, transfers, bill pay, mobile check deposits, financial dashboard, banking products, and administrator console.",
+  "name": "Meridian Commercial Bank",
+  "description": "An independently developed responsive online banking software experience featuring account views, transfers, bill pay, mobile check deposits, a financial dashboard, banking products, and an administrator console. All displayed financial data is simulated.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

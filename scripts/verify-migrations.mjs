@@ -42,18 +42,18 @@ try {
 
   const demoCustomer = db.prepare(
     "SELECT id, password_hash FROM users WHERE email = ?",
-  ).get("customer@meridiancrest.demo");
-  assert.ok(demoCustomer, "Primary demo customer is missing");
-  assert.equal(demoCustomer.password_hash, null, "Demo customer should use the passwordless demo-entry flow");
+  ).get("customer@meridiancommercial.demo");
+  assert.ok(demoCustomer, "Primary seeded customer is missing");
+  assert.equal(demoCustomer.password_hash, null, "Seeded customer should not have a password hash");
 
   const admin = db.prepare(
     "SELECT id, password_hash FROM users WHERE email = ?",
-  ).get("admin@meridiancrest.demo");
-  assert.ok(admin, "Demo administrator profile is missing");
-  assert.equal(admin.password_hash, null, "Unclaimed demo administrator should not have a password hash");
+  ).get("admin@meridiancommercial.demo");
+  assert.ok(admin, "Seeded administrator profile is missing");
+  assert.equal(admin.password_hash, null, "Seeded administrator should not have a password hash");
 
   console.log("Migration smoke test passed.");
-  console.log("Validated schema, reference data, demo profiles, seed counts, and foreign-key integrity.");
+  console.log("Validated schema, reference data, seeded profiles, seed counts, and foreign-key integrity.");
 } finally {
   db.close();
 }

@@ -210,7 +210,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
           <div className="flex items-center gap-3">
             <Shield className="w-6 h-6 text-blue-200 shrink-0" />
             <div>
-              <h1 className="text-base font-bold leading-tight">Meridian Crest Bank — Admin Console</h1>
+              <h1 className="text-base font-bold leading-tight">BOA TREASURY — Admin Console</h1>
               <p className="text-[11px] text-blue-200 leading-tight">
                 Protected RBAC Operations · Signed in as {adminUser.email}
               </p>
@@ -270,7 +270,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
           <div className="space-y-5">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white rounded-xl p-4 shadow-xs border-t-[3px] border-[#012169]">
-                <p className="text-xs text-gray-500">Demo Customers</p>
+                <p className="text-xs text-gray-500">Customers</p>
                 <p className="text-2xl font-bold text-black tabular-nums mt-1">{stats.customerCount}</p>
               </div>
               <div className="bg-white rounded-xl p-4 shadow-xs border-t-[3px] border-[#0167C2]">
@@ -332,7 +332,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
         {tab === 'customers' && (
           <div className="bg-white rounded-xl shadow-xs overflow-hidden">
             <div className="p-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-base font-bold text-gray-900">Demonstration Customers</h2>
+              <h2 className="text-base font-bold text-gray-900">Customers</h2>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -452,7 +452,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
 
             <div className="lg:col-span-8 bg-white rounded-xl shadow-xs overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-200">
-                <h2 className="text-sm font-bold text-gray-900">All Demonstration Accounts</h2>
+                <h2 className="text-sm font-bold text-gray-900">All Accounts</h2>
               </div>
               <div className="divide-y divide-gray-200">
                 {activity.accounts.map((acc) => (
@@ -578,7 +578,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
 
         {tab === 'notifications' && (
           <div className="max-w-xl bg-white rounded-xl shadow-xs p-5 space-y-4">
-            <h2 className="text-base font-bold text-gray-900">Dispatch Demonstration Notification</h2>
+            <h2 className="text-base font-bold text-gray-900">Send Customer Notification</h2>
             <form onSubmit={handleSendNotification} className="space-y-3">
               <div>
                 <label htmlFor="adm-notif-target" className="block text-xs font-semibold text-gray-700 mb-1">Target Customer</label>
@@ -588,7 +588,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
                   onChange={(e) => setNotifUserId(e.target.value)}
                   className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
                 >
-                  <option value="">All Demonstration Customers</option>
+                  <option value="">All Customers</option>
                   {customers.map((c) => (
                     <option key={c.id} value={c.id}>{c.fullName} ({c.email})</option>
                   ))}
@@ -775,7 +775,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminUser, onSig
                 type="text"
                 value={adjustReason}
                 onChange={(e) => setAdjustReason(e.target.value)}
-                placeholder="e.g., Demonstration balance replenishment"
+                placeholder="e.g., Account balance adjustment"
                 required
                 className="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg"
               />
