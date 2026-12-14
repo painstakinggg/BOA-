@@ -335,7 +335,7 @@ export const BankingShell: React.FC<BankingShellProps> = ({
         </div>
       </nav>
       <footer className="w-full border-t border-gray-100 bg-white px-4 py-3 text-center text-[11px] leading-relaxed text-gray-500">
-        BOA TREASURY is an independently developed banking software experience. All displayed profiles, accounts, balances, transfers, and transactions use simulated data; no real financial services or payments are provided.
+        BOA TREASURY is an independent banking interface prototype.
       </footer>
     </div>
   );
