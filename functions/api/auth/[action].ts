@@ -68,8 +68,8 @@ async function findUserByIdentifier(env: Env, identifier: string, role: "custome
     env.DB,
     `SELECT u.*, r.name AS role_name
      FROM users u JOIN roles r ON u.role_id = r.id
-     WHERE (LOWER(TRIM(u.email)) = ? OR LOWER(TRIM(u.username)) = ?) AND r.name = ?`,
-    [identifier, identifier, role],
+     WHERE (LOWER(TRIM(u.email)) = ? OR LOWER(TRIM(u.secondary_email)) = ? OR LOWER(TRIM(u.username)) = ?) AND r.name = ?`,
+    [identifier, identifier, identifier, role],
   );
 }
 
