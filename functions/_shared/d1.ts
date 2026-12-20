@@ -21,6 +21,8 @@ export interface Env {
   ADMIN_DEMO_PASSCODE?: string;
   GEMINI_API_KEY?: string;
   APP_URL?: string;
+  GMAIL_RELAY_URL?: string;
+  GMAIL_RELAY_SECRET?: string;
   RESEND_API_KEY?: string;
 }
 
