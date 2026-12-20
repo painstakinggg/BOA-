@@ -84,6 +84,7 @@ try {
   const transferSource = transferAccountsResult.data.accounts.find((account) => account.accountType === "Checking");
   const transferDestination = transferAccountsResult.data.accounts.find((account) => account.accountType === "Savings");
   assert.ok(transferSource && transferDestination, "registered CI customer must have checking and savings accounts");
+  const initialTransferTotal = Number(transferSource.availableBalance) + Number(transferDestination.availableBalance);
 
   const accountsResult = await request("/api/accounts", { token });
   assert.equal(accountsResult.status, 200, "customer should retrieve their accounts");
@@ -118,7 +119,7 @@ try {
   assert.equal(Number(updatedDestination.availableBalance), Number(transferDestination.availableBalance) + 1.25);
   assert.equal(
     Number(updatedSource.availableBalance) + Number(updatedDestination.availableBalance),
-    initialTotal,
+    initialTransferTotal,
     "internal transfer must conserve the combined available balance",
   );
 
