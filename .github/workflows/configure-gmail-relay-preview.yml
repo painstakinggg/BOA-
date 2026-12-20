@@ -1,0 +1,62 @@
+name: Configure BOA Gmail relay Preview secret
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  configure-preview-secret:
+    name: Set Gmail relay secret on Preview only
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm this workflow is running from the Preview branch
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/cloudflare-pages-functions-prep" ]; then
+            echo "::error::Run this workflow from cloudflare-pages-functions-prep only."
+            exit 1
+          fi
+
+      - name: Configure Cloudflare Pages Preview secret
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GMAIL_RELAY_SECRET: ${{ secrets.GMAIL_RELAY_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -z "${CF_API_TOKEN}" ] || [ -z "${GMAIL_RELAY_SECRET}" ]; then
+            echo "::error::Add CF_API_TOKEN and GMAIL_RELAY_SECRET in GitHub Actions secrets."
+            exit 1
+          fi
+
+          payload="$(jq -n --arg value "$GMAIL_RELAY_SECRET" '{
+            deployment_configs: {
+              preview: {
+                env_vars: {
+                  GMAIL_RELAY_SECRET: {
+                    type: "secret_text",
+                    value: $value
+                  }
+                }
+              }
+            }
+          }')"
+
+          response="$(curl --fail-with-body --silent --show-error \
+            --request PATCH \
+            "https://api.cloudflare.com/client/v4/accounts/5a6a0d758f1c8c9d17e9669992beabcf/pages/projects/boa-banking" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$payload")"
+
+          if ! echo "$response" | jq -e '.success == true' >/dev/null; then
+            echo "::error::Cloudflare rejected the Preview secret update."
+            echo "$response" | jq '{success, errors}'
+            exit 1
+          fi
+
+          echo "GMAIL_RELAY_SECRET was saved to Cloudflare Pages Preview configuration."
