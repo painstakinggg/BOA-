@@ -33,6 +33,7 @@ interface LoginChallengeRow {
   attempts: number;
   resend_available_at: string;
   expires_at: string;
+  destination_email: string;
 }
 
 interface ActionContext {
@@ -151,6 +152,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       return errorJson("Email verification delivery is not configured on this environment.", 503);
     }
 
+    const destinationEmail = identifier.includes("@") ? identifier : row.email;
     const code = generateSixDigitOtp();
     const challengeToken = generateSessionToken();
     const challengeHash = await sha256Hex(challengeToken);
@@ -164,14 +166,14 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       env.DB.prepare("DELETE FROM login_challenges WHERE user_id = ?").bind(row.id),
       env.DB.prepare(
         `INSERT INTO login_challenges
-          (challenge_hash, user_id, code_hash, attempts, resend_available_at, expires_at, created_at)
-         VALUES (?, ?, ?, 0, ?, ?, ?)`,
-      ).bind(challengeHash, row.id, codeHash, resendAvailableAt, expiresAt, createdAt),
+          (challenge_hash, user_id, code_hash, attempts, resend_available_at, expires_at, created_at, destination_email)
+         VALUES (?, ?, ?, 0, ?, ?, ?, ?)`,
+      ).bind(challengeHash, row.id, codeHash, resendAvailableAt, expiresAt, createdAt, destinationEmail),
     ]);
 
     try {
       await sendVerificationEmail(env, {
-        to: row.email,
+        to: destinationEmail,
         code,
         expiresInMinutes: 10,
       });
@@ -184,7 +186,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
     return json({
       requiresOtp: true,
       challengeToken,
-      maskedEmail: maskEmail(row.email),
+      maskedEmail: maskEmail(destinationEmail),
       expiresInSeconds: 600,
       cooldownSeconds: 60,
     });
@@ -306,12 +308,8 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       );
     }
 
-    const user = await first<{ id: number; email: string }>(
-      env.DB,
-      "SELECT id, email FROM users WHERE id = ?",
-      [challenge.user_id],
-    );
-    if (!user) return errorJson("Customer profile could not be found.", 404);
+    const destinationEmail = challenge.destination_email;
+    if (!destinationEmail) return errorJson("Verification destination is unavailable. Please sign in again.", 400);
 
     const code = generateSixDigitOtp();
     const codeHash = await sha256Hex(`${challengeToken}:${code}`);
@@ -329,7 +327,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
 
     try {
       await sendVerificationEmail(env, {
-        to: user.email,
+        to: destinationEmail,
         code,
         expiresInMinutes: 10,
       });
