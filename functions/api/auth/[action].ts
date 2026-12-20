@@ -147,7 +147,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
       return errorJson("Incorrect password.", 401);
     }
 
-    if (!env.RESEND_API_KEY?.trim()) {
+    if ((!env.GMAIL_RELAY_URL?.trim() || !env.GMAIL_RELAY_SECRET?.trim())) {
       return errorJson("Email verification delivery is not configured on this environment.", 503);
     }
 
@@ -266,7 +266,7 @@ export async function onRequest(context: ActionContext): Promise<Response> {
   }
 
   if (action === "resend-login-otp" && request.method === "POST") {
-    if (!env.RESEND_API_KEY?.trim()) {
+    if ((!env.GMAIL_RELAY_URL?.trim() || !env.GMAIL_RELAY_SECRET?.trim())) {
       return errorJson("Email verification delivery is not configured on this environment.", 503);
     }
 
