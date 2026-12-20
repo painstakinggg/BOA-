@@ -170,7 +170,7 @@ try {
     body: { billerId: biller.id, accountId: transferSource.id, amount: 2.5, scheduledDate: "2099-01-01", memo: "CI scheduled payment", transactionPin: "2468" },
   });
   assert.equal(scheduledPayment.status, 201, `scheduled simulated bill payment should succeed: ${JSON.stringify(scheduledPayment.data)}`);
-  const cancelledPayment = await request(`/api/bill-payments/${scheduledPayment.data.payment.id}/cancel`, { method: "POST", token, body: {} });
+  const cancelledPayment = await request(`/api/bill-payments/${scheduledPayment.data.payment.id}/cancel`, { method: "POST", token: registeredToken, body: {} });
   assert.equal(cancelledPayment.status, 200, "scheduled payment should be cancellable");
 
   const opened = await request("/api/accounts/open", {
