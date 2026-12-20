@@ -1,4 +1,4 @@
-name: Configure BOA Gmail relay Preview secret
+name: Configure BOA Gmail relay Preview settings
 
 on:
   workflow_dispatch:
@@ -7,8 +7,8 @@ permissions:
   contents: read
 
 jobs:
-  configure-preview-secret:
-    name: Set Gmail relay secret on Preview only
+  configure-preview-settings:
+    name: Configure Gmail relay on Preview only
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -20,7 +20,7 @@ jobs:
             exit 1
           fi
 
-      - name: Configure Cloudflare Pages Preview secret
+      - name: Configure Cloudflare Pages Preview relay settings
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GMAIL_RELAY_SECRET: ${{ secrets.GMAIL_RELAY_SECRET }}
@@ -33,13 +33,17 @@ jobs:
             exit 1
           fi
 
-          payload="$(jq -n --arg value "$GMAIL_RELAY_SECRET" '{
+          payload="$(jq -n --arg secret "$GMAIL_RELAY_SECRET" '{
             deployment_configs: {
               preview: {
                 env_vars: {
+                  GMAIL_RELAY_URL: {
+                    type: "plain_text",
+                    value: "https://script.google.com/macros/s/AKfycbwH5a8UFM6nMjfQd2IXyDpH-ioJFOl6EeGIM_uaDtVswAhDxgTqac8j00grPZ3bd57f_A/exec"
+                  },
                   GMAIL_RELAY_SECRET: {
                     type: "secret_text",
-                    value: $value
+                    value: $secret
                   }
                 }
               }
@@ -54,9 +58,9 @@ jobs:
             --data "$payload")"
 
           if ! echo "$response" | jq -e '.success == true' >/dev/null; then
-            echo "::error::Cloudflare rejected the Preview secret update."
+            echo "::error::Cloudflare rejected the Preview relay configuration."
             echo "$response" | jq '{success, errors}'
             exit 1
           fi
 
-          echo "GMAIL_RELAY_SECRET was saved to Cloudflare Pages Preview configuration."
+          echo "GMAIL_RELAY_URL and GMAIL_RELAY_SECRET were saved to Preview."
