@@ -13,6 +13,9 @@
   ],
   "env": {
     "preview": {
+      "vars": {
+        "GMAIL_RELAY_URL": "https://script.google.com/macros/s/AKfycbwH5a8UFM6nMjfQd2IXyDpH-ioJFOl6EeGIM_uaDtVswAhDxgTqac8j00grPZ3bd57f_A/exec"
+      },
       "d1_databases": [
         {
           "binding": "DB",
