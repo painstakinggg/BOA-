@@ -62,6 +62,29 @@ try {
   assert.ok(login.data.token, "demo login should return a session token");
   const token = login.data.token;
 
+  // Use a registered, password-backed CI customer for transfer tests so the
+  // real Transaction PIN setup and verification flows are exercised.
+  const registration = await request("/api/auth/register", {
+    method: "POST",
+    body: { fullName: "CI Test Customer", email: "ci.customer@example.demo", password: "Initial-Test-Pass-2026!" },
+  });
+  assert.equal(registration.status, 201, `customer registration should create a profile and session: ${JSON.stringify(registration.data)}`);
+  const registeredToken = registration.data.token;
+  const pinSetup = await request("/api/transaction-pin", {
+    method: "POST", token: registeredToken,
+    body: { currentPassword: "Initial-Test-Pass-2026!", pin: "2468", confirmPin: "2468" },
+  });
+  assert.equal(pinSetup.status, 200, `registered customer should configure a Transaction PIN: ${JSON.stringify(pinSetup.data)}`);
+  assert.equal(pinSetup.data.configured, true);
+  const pinStatus = await request("/api/transaction-pin", { token: registeredToken });
+  assert.equal(pinStatus.status, 200);
+  assert.equal(pinStatus.data.configured, true, "Transaction PIN should be configured for the CI customer");
+  const transferAccountsResult = await request("/api/accounts", { token: registeredToken });
+  assert.equal(transferAccountsResult.status, 200);
+  const transferSource = transferAccountsResult.data.accounts.find((account) => account.accountType === "Checking");
+  const transferDestination = transferAccountsResult.data.accounts.find((account) => account.accountType === "Savings");
+  assert.ok(transferSource && transferDestination, "registered CI customer must have checking and savings accounts");
+
   const accountsResult = await request("/api/accounts", { token });
   assert.equal(accountsResult.status, 200, "customer should retrieve their accounts");
   assert.ok(Array.isArray(accountsResult.data.accounts) && accountsResult.data.accounts.length >= 2);
@@ -77,22 +100,22 @@ try {
   assert.equal(crossCustomerAccount.status, 404, "customer must not read another customer's account");
 
   const invalidTransfer = await request("/api/transfers", {
-    method: "POST", token,
-    body: { transferKind: "internal", sourceAccountId: source.id, destinationAccountId: source.id, amount: 10 },
+    method: "POST", token: registeredToken,
+    body: { transferKind: "internal", sourceAccountId: transferSource.id, destinationAccountId: transferSource.id, amount: 10, transactionPin: "2468" },
   });
   assert.equal(invalidTransfer.status, 400, "same-account transfer must be rejected");
 
   const transfer = await request("/api/transfers", {
-    method: "POST", token,
-    body: { transferKind: "internal", sourceAccountId: source.id, destinationAccountId: destination.id, amount: 1.25, memo: "CI integration test" },
+    method: "POST", token: registeredToken,
+    body: { transferKind: "internal", sourceAccountId: transferSource.id, destinationAccountId: transferDestination.id, amount: 1.25, memo: "CI integration test", transactionPin: "2468" },
   });
   assert.equal(transfer.status, 201, `valid simulated transfer should succeed: ${JSON.stringify(transfer.data)}`);
 
-  const afterTransfer = await request("/api/accounts", { token });
-  const updatedSource = afterTransfer.data.accounts.find((account) => account.id === source.id);
-  const updatedDestination = afterTransfer.data.accounts.find((account) => account.id === destination.id);
-  assert.equal(Number(updatedSource.availableBalance), Number(source.availableBalance) - 1.25);
-  assert.equal(Number(updatedDestination.availableBalance), Number(destination.availableBalance) + 1.25);
+  const afterTransfer = await request("/api/accounts", { token: registeredToken });
+  const updatedSource = afterTransfer.data.accounts.find((account) => account.id === transferSource.id);
+  const updatedDestination = afterTransfer.data.accounts.find((account) => account.id === transferDestination.id);
+  assert.equal(Number(updatedSource.availableBalance), Number(transferSource.availableBalance) - 1.25);
+  assert.equal(Number(updatedDestination.availableBalance), Number(transferDestination.availableBalance) + 1.25);
   assert.equal(
     Number(updatedSource.availableBalance) + Number(updatedDestination.availableBalance),
     initialTotal,
@@ -102,14 +125,14 @@ try {
   const beforeConcurrentSource = Number(updatedSource.availableBalance);
   const beforeConcurrentDestination = Number(updatedDestination.availableBalance);
   const concurrentTransfers = await Promise.all(Array.from({ length: 8 }, () => request("/api/transfers", {
-    method: "POST", token,
-    body: { transferKind: "internal", sourceAccountId: source.id, destinationAccountId: destination.id, amount: 1, memo: "CI concurrent transfer" },
+    method: "POST", token: registeredToken,
+    body: { transferKind: "internal", sourceAccountId: transferSource.id, destinationAccountId: transferDestination.id, amount: 1, memo: "CI concurrent transfer", transactionPin: "2468" },
   })));
   assert.ok(concurrentTransfers.every((result) => result.status === 201),
     "all concurrent transfers within the available balance should complete");
-  const afterConcurrent = await request("/api/accounts", { token });
-  const concurrentSource = afterConcurrent.data.accounts.find((account) => account.id === source.id);
-  const concurrentDestination = afterConcurrent.data.accounts.find((account) => account.id === destination.id);
+  const afterConcurrent = await request("/api/accounts", { token: registeredToken });
+  const concurrentSource = afterConcurrent.data.accounts.find((account) => account.id === transferSource.id);
+  const concurrentDestination = afterConcurrent.data.accounts.find((account) => account.id === transferDestination.id);
   assert.equal(Number(concurrentSource.availableBalance), beforeConcurrentSource - 8,
     "concurrent transfers must not lose source-account debits");
   assert.equal(Number(concurrentDestination.availableBalance), beforeConcurrentDestination + 8,
@@ -174,39 +197,37 @@ try {
     body: { name: "CI Zelle Recipient", email: "ci-recipient@example.demo", phone: "5550109999", bankName: "Demo Partner Bank" },
   });
   assert.equal(recipientCreated.status, 201, "customer should be able to add a recipient");
-  const beforeZelle = await request("/api/accounts", { token });
-  const zelleBalance = Number(beforeZelle.data.accounts.find((account) => account.id === source.id).availableBalance);
+  const beforeZelle = await request("/api/accounts", { token: registeredToken });
+  const zelleBalance = Number(beforeZelle.data.accounts.find((account) => account.id === transferSource.id).availableBalance);
+  const ciRecipients = await request("/api/recipients", { token: registeredToken });
+  assert.equal(ciRecipients.status, 200);
+  const ciRecipient = ciRecipients.data.recipients?.[0];
+  assert.ok(ciRecipient, "registered CI customer should have a seeded recipient");
   const zelle = await request("/api/transfers", {
-    method: "POST", token,
-    body: { transferKind: "zelle", sourceAccountId: source.id, recipientId: recipientCreated.data.recipient.id, amount: 1, memo: "CI simulated recipient transfer" },
+    method: "POST", token: registeredToken,
+    body: { transferKind: "zelle", sourceAccountId: transferSource.id, recipientId: ciRecipient.id, amount: 1, memo: "CI simulated recipient transfer", transactionPin: "2468" },
   });
-  assert.equal(zelle.status, 201, "simulated recipient transfer should succeed");
-  const afterZelle = await request("/api/accounts", { token });
-  assert.equal(Number(afterZelle.data.accounts.find((account) => account.id === source.id).availableBalance), zelleBalance - 1);
+  assert.equal(zelle.status, 201, `simulated recipient transfer should succeed: ${JSON.stringify(zelle.data)}`);
+  const afterZelle = await request("/api/accounts", { token: registeredToken });
+  assert.equal(Number(afterZelle.data.accounts.find((account) => account.id === transferSource.id).availableBalance), zelleBalance - 1);
 
   const checkImage = "data:image/png;base64,iVBORw0KGgo=";
-  const beforeCheck = Number(afterZelle.data.accounts.find((account) => account.id === source.id).availableBalance);
+  const beforeCheck = Number(afterZelle.data.accounts.find((account) => account.id === transferSource.id).availableBalance);
   const checkDeposit = await request("/api/check-deposits", {
-    method: "POST", token,
-    body: { accountId: source.id, amount: 12.34, checkNumber: "CI-1042", frontImageData: checkImage, backImageData: checkImage },
+    method: "POST", token: registeredToken,
+    body: { accountId: transferSource.id, amount: 12.34, checkNumber: "CI-1042", frontImageData: checkImage, backImageData: checkImage },
   });
   assert.equal(checkDeposit.status, 201, "simulated check deposit should succeed");
-  const afterCheck = await request("/api/accounts", { token });
-  assert.equal(Number(afterCheck.data.accounts.find((account) => account.id === source.id).availableBalance), beforeCheck + 12.34);
-  const deposits = await request("/api/check-deposits", { token });
+  const afterCheck = await request("/api/accounts", { token: registeredToken });
+  assert.equal(Number(afterCheck.data.accounts.find((account) => account.id === transferSource.id).availableBalance), beforeCheck + 12.34);
+  const deposits = await request("/api/check-deposits", { token: registeredToken });
   assert.ok(deposits.data.deposits.some((deposit) => deposit.id === checkDeposit.data.deposit.id));
   const invalidCheck = await request("/api/check-deposits", {
-    method: "POST", token,
-    body: { accountId: source.id, amount: 10, frontImageData: "invalid", backImageData: checkImage },
+    method: "POST", token: registeredToken,
+    body: { accountId: transferSource.id, amount: 10, frontImageData: "invalid", backImageData: checkImage },
   });
   assert.equal(invalidCheck.status, 400);
 
-  const registration = await request("/api/auth/register", {
-    method: "POST",
-    body: { fullName: "CI Test Customer", email: "ci.customer@example.demo", password: "Initial-Test-Pass-2026!" },
-  });
-  assert.equal(registration.status, 201, "customer registration should create a profile and session");
-  const registeredToken = registration.data.token;
   const registeredMe = await request("/api/auth/me", { token: registeredToken });
   assert.equal(registeredMe.status, 200);
   assert.equal(registeredMe.data.user.email, "ci.customer@example.demo");
